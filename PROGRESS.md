@@ -9,3 +9,8 @@
 - **Done:** Aligned `pharmacies` (`lat`, `lng`, optional PostGIS `location`, `license_number`, `dashboard_token_hash`, `status`), added `search_events`, `slowapi` limiter, and Alembic migration `0002_phase_a_schema`.
 - **Tested:** Verified Alembic `--sql` PostgreSQL/PostGIS/pg_trgm DDL, SQLite upgrade/downgrade cycle, and CRUD/relationship tests (`4 passed`).
 - **Next:** Step A3 — create sample Bangladesh medicines & Dhaka pharmacies CSVs, idempotent seed & demo-reset, medicine importer, and sample prescription generator.
+
+## Step A3 — Seed Data and Demo Reliability
+- **Done:** Created `seed/medicines.csv` (84 sample BD medicines), `seed/pharmacies.csv` (20 Dhaka pharmacies), idempotent `seed_data.py` with `--demo-reset` scripted 3-medicine scenario, `import_medicines.py`, and `make_sample_prescription.py`.
+- **Tested:** Generated `sample_prescription.png`, passed `test_seed.py` (idempotency, demo-reset cleanup, custom CSV import) and `ruff check .` (`7 passed`).
+- **Next:** Step A4 — implement medicine autocomplete, normalization (`normalize`), and same-generic/strength/form `alternatives`.

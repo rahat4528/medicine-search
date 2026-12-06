@@ -1,0 +1,22 @@
+# SAMPLE DATA - SIMULATED PHARMACIES AROUND GULSHAN, DHAKA (23.7925, 90.4143). FAKE PHONE NUMBERS ONLY.
+name,address,phone,lat,lng,is_24h,hours_type,license_number,is_verified,demo_token
+Gulshan 24/7 Seba Pharmacy,"House 12, Road 45, Gulshan-2, Dhaka",+8801700000101,23.7945,90.4158,true,24h,DGDA-SIM-1001,true,demo-pharmacy-1
+Banani Life Care Pharmacy,"Road 11, Block F, Banani, Dhaka",+8801700000102,23.7938,90.4085,true,24h,DGDA-SIM-1002,true,demo-pharmacy-2
+Gulshan Avenue Medico,"Plot 71, Gulshan Avenue, Dhaka",+8801700000103,23.7905,90.4162,false,standard,DGDA-SIM-1003,true,demo-pharmacy-3
+Gulshan-1 Circle Pharma,"Road 136, Gulshan-1, Dhaka",+8801700000104,23.7810,90.4165,false,standard,DGDA-SIM-1004,true,demo-pharmacy-4
+Baridhara Health Corner,"Road 3, Block J, Baridhara, Dhaka",+8801700000105,23.8022,90.4220,false,early,DGDA-SIM-1005,true,demo-pharmacy-5
+Niketan Sheba Drug House,"Gate 2, Block B, Niketan, Dhaka",+8801700000106,23.7765,90.4112,false,standard,DGDA-SIM-1006,true,demo-pharmacy-6
+Mohakhali TB Gate Pharmacy,"Bir Uttam AK Khandakar Rd, Mohakhali, Dhaka",+8801700000107,23.7798,90.4025,false,standard,DGDA-SIM-1007,true,demo-pharmacy-7
+Banani Bridge MedPlus,"Kemal Ataturk Ave, Banani, Dhaka",+8801700000108,23.7942,90.4042,false,early,DGDA-SIM-1008,false,demo-pharmacy-8
+Nadda Bazar Pharmacy,"Progoti Sarani, Nadda, Dhaka",+8801700000109,23.8050,90.4255,false,standard,DGDA-SIM-1009,true,demo-pharmacy-9
+Badda Link Road Pharma,"Middle Badda, Link Road, Dhaka",+8801700000110,23.7805,90.4265,false,standard,DGDA-SIM-1010,false,demo-pharmacy-10
+Shahjadpur Care Drug,"Gulshan-Badda Link, Shahjadpur, Dhaka",+8801700000111,23.7918,90.4240,false,standard,DGDA-SIM-1011,true,demo-pharmacy-11
+DOHS Banani Pharma,"Road 4, Banani DOHS, Dhaka",+8801700000112,23.7985,90.3995,false,early,DGDA-SIM-1012,true,demo-pharmacy-12
+Kalachandpur WellCare,"Kalachandpur Main Rd, Dhaka",+8801700000113,23.8015,90.4150,false,standard,DGDA-SIM-1013,false,demo-pharmacy-13
+Wireless Gate Pharmacy,"Mohakhali Wireless, Dhaka",+8801700000114,23.7842,90.4038,false,standard,DGDA-SIM-1014,true,demo-pharmacy-14
+Tejgaon Link Medico,"Tejgaon-Gulshan Link Rd, Dhaka",+8801700000115,23.7735,90.4070,false,standard,DGDA-SIM-1015,false,demo-pharmacy-15
+Notun Bazar Apothecary,"Notun Bazar Mor, Vatara, Dhaka",+8801700000116,23.7995,90.4285,false,standard,DGDA-SIM-1016,true,demo-pharmacy-16
+Kuril Biswaroad Pharma,"Kuril Chowrasta, Dhaka",+8801700000117,23.8180,90.4215,false,standard,DGDA-SIM-1017,false,demo-pharmacy-17
+Rampura Bridge Drug Mart,"West Rampura, DIT Rd, Dhaka",+8801700000118,23.7655,90.4210,false,standard,DGDA-SIM-1018,true,demo-pharmacy-18
+Cantonment Gate Pharma,"Jahangir Gate, Dhaka",+8801700000119,23.7845,90.3910,false,standard,DGDA-SIM-1019,true,demo-pharmacy-19
+Bashundhara Gate Pharmacy,"Bashundhara R/A Main Gate, Dhaka",+8801700000120,23.8135,90.4250,false,standard,DGDA-SIM-1020,true,demo-pharmacy-20

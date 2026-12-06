@@ -1,0 +1,86 @@
+# SAMPLE DATA - NOT AUTHORITATIVE. For real-world deployment, replace via `make import-medicines FILE=...` with a verified drug registry (e.g. DGDA or MedEx).
+brand_name,generic_name,strength,dosage_form,company,rx_required
+Napa,Paracetamol,500 mg,Tablet,Beximco Pharmaceuticals,false
+Ace,Paracetamol,500 mg,Tablet,Square Pharmaceuticals,false
+Fast,Paracetamol,500 mg,Tablet,Acme Laboratories,false
+Renova,Paracetamol,500 mg,Tablet,Opsonin Pharma,false
+Tamen,Paracetamol,500 mg,Tablet,SK+F Pharmaceuticals,false
+Napa Extend,Paracetamol,665 mg,Tablet,Beximco Pharmaceuticals,false
+Napa Syrup,Paracetamol,120 mg/5 ml,Syrup,Beximco Pharmaceuticals,false
+Ace Syrup,Paracetamol,120 mg/5 ml,Syrup,Square Pharmaceuticals,false
+Napa Extra,Paracetamol + Caffeine,500 mg + 65 mg,Tablet,Beximco Pharmaceuticals,false
+Ace Plus,Paracetamol + Caffeine,500 mg + 65 mg,Tablet,Square Pharmaceuticals,false
+Sergel,Esomeprazole,20 mg,Capsule,Healthcare Pharmaceuticals,false
+Maxpro,Esomeprazole,20 mg,Capsule,Renata Limited,false
+Esomep,Esomeprazole,20 mg,Capsule,Aristopharma,false
+Nexum,Esomeprazole,20 mg,Capsule,Square Pharmaceuticals,false
+Sergel 40,Esomeprazole,40 mg,Capsule,Healthcare Pharmaceuticals,false
+Maxpro 40,Esomeprazole,40 mg,Capsule,Renata Limited,false
+Seclo,Omeprazole,20 mg,Capsule,Square Pharmaceuticals,false
+Losectil,Omeprazole,20 mg,Capsule,Eskayef Pharmaceuticals,false
+Ometid,Omeprazole,20 mg,Capsule,Opsonin Pharma,false
+Pantonix,Pantoprazole,20 mg,Tablet,Incepta Pharmaceuticals,false
+Pantodac,Pantoprazole,40 mg,Tablet,Zydus / Incepta,false
+Fexo,Fexofenadine,120 mg,Tablet,Square Pharmaceuticals,false
+Telfast,Fexofenadine,120 mg,Tablet,Sanofi Bangladesh,false
+Fenadin,Fexofenadine,120 mg,Tablet,Renata Limited,false
+Fexofast,Fexofenadine,120 mg,Tablet,Opsonin Pharma,false
+Alatrol,Cetirizine,10 mg,Tablet,Square Pharmaceuticals,false
+Zyrtec,Cetirizine,10 mg,Tablet,UCB / Renata,false
+Atrizin,Cetirizine,10 mg,Tablet,Beximco Pharmaceuticals,false
+Cetirin,Cetirizine,10 mg,Tablet,Aristopharma,false
+Monas,Montelukast,10 mg,Tablet,Acme Laboratories,true
+Montair,Montelukast,10 mg,Tablet,Incepta Pharmaceuticals,true
+Miras,Montelukast,10 mg,Tablet,Square Pharmaceuticals,true
+Azithrocin,Azithromycin,500 mg,Tablet,Beximco Pharmaceuticals,true
+Zimax,Azithromycin,500 mg,Tablet,Square Pharmaceuticals,true
+Azin,Azithromycin,500 mg,Tablet,Acme Laboratories,true
+Tridosil,Azithromycin,500 mg,Tablet,Renata Limited,true
+Moxacil,Amoxicillin,500 mg,Capsule,Square Pharmaceuticals,true
+Tycil,Amoxicillin,500 mg,Capsule,Beximco Pharmaceuticals,true
+Fimoxyl,Amoxicillin,500 mg,Capsule,Sanofi Bangladesh,true
+Cef-3,Cefixime,200 mg,Capsule,Square Pharmaceuticals,true
+Denvar,Cefixime,200 mg,Capsule,Beacon Pharmaceuticals,true
+Cefim,Cefixime,200 mg,Capsule,Beximco Pharmaceuticals,true
+Ciprocin,Ciprofloxacin,500 mg,Tablet,Square Pharmaceuticals,true
+Neofloxin,Ciprofloxacin,500 mg,Tablet,Beximco Pharmaceuticals,true
+Flontin,Ciprofloxacin,500 mg,Tablet,Incepta Pharmaceuticals,true
+Filmet,Metronidazole,400 mg,Tablet,Square Pharmaceuticals,true
+Amodis,Metronidazole,400 mg,Tablet,Square Pharmaceuticals,true
+Flamyd,Metronidazole,400 mg,Tablet,Renata Limited,true
+Entacyd Plus,Antacid + Simethicone,400 mg + 30 mg,Tablet,Square Pharmaceuticals,false
+Marlox Plus,Antacid + Simethicone,400 mg + 30 mg,Suspension,Beximco Pharmaceuticals,false
+Gaviscon,Sodium Alginate,500 mg/10 ml,Suspension,Reckitt Benckiser,false
+Orsaline-N,Oral Rehydration Salts,10.25 g/sachet,Powder,SMC Enterprise,false
+Tasty Saline,Oral Rehydration Salts,10.25 g/sachet,Powder,Universal Food / SMC,false
+Neuro-B,Vitamin B1+B6+B12,100 mg + 200 mg + 200 mcg,Tablet,Square Pharmaceuticals,false
+Bextram Gold,Multivitamin + Minerals,Standard,Tablet,Beximco Pharmaceuticals,false
+Calbo-D,Calcium + Vitamin D3,500 mg + 200 IU,Tablet,Square Pharmaceuticals,false
+Coralcal-D,Calcium + Vitamin D3,500 mg + 200 IU,Tablet,Radiant Pharmaceuticals,false
+D-Rise,Vitamin D3,20000 IU,Capsule,Incepta Pharmaceuticals,false
+Zinc-B,Zinc Sulfate,20 mg,Tablet,Square Pharmaceuticals,false
+Baby Zinc,Zinc Sulfate,20 mg,Syrup,Acme Laboratories,false
+Comet,Metformin,500 mg,Tablet,Square Pharmaceuticals,true
+Informet,Metformin,500 mg,Tablet,Beximco Pharmaceuticals,true
+Comet XR,Metformin,850 mg,Tablet,Square Pharmaceuticals,true
+Secrin,Glimepiride,2 mg,Tablet,Square Pharmaceuticals,true
+Amaryl,Glimepiride,2 mg,Tablet,Sanofi Bangladesh,true
+Atova,Atorvastatin,10 mg,Tablet,Beximco Pharmaceuticals,true
+Lipicon,Atorvastatin,10 mg,Tablet,Square Pharmaceuticals,true
+Tigor,Atorvastatin,20 mg,Tablet,Incepta Pharmaceuticals,true
+Osartil,Losartan Potassium,50 mg,Tablet,Incepta Pharmaceuticals,true
+Angilock,Losartan Potassium,50 mg,Tablet,Square Pharmaceuticals,true
+Camlo,Amlodipine,5 mg,Tablet,Square Pharmaceuticals,true
+Amdocal,Amlodipine,5 mg,Tablet,Beximco Pharmaceuticals,true
+Bizoran,Amlodipine + Olmesartan,5 mg + 20 mg,Tablet,Beximco Pharmaceuticals,true
+Clopid,Clopidogrel,75 mg,Tablet,Drug International,true
+Ecosprin,Aspirin,75 mg,Tablet,Acme Laboratories,false
+Sultolin,Salbutamol,100 mcg/puff,Inhaler,Square Pharmaceuticals,true
+Azmasol,Salbutamol,100 mcg/puff,Inhaler,Beximco Pharmaceuticals,true
+Budesonide Resp,Budesonide,200 mcg/puff,Inhaler,Beximco Pharmaceuticals,true
+Ceevit,Vitamin C,250 mg,Tablet,Square Pharmaceuticals,false
+Napa Drop,Paracetamol,80 mg/ml,Drops,Beximco Pharmaceuticals,false
+Tuska,Dextromethorphan + Pseudoephedrine,10 mg/5 ml,Syrup,Square Pharmaceuticals,false
+Histacin,Chlorpheniramine,4 mg,Tablet,Jayson Pharmaceuticals,false
+Insulatard,Insulin Isophane,100 IU/ml,Injection,Novo Nordisk,true
+Actrapid,Insulin Regular,100 IU/ml,Injection,Novo Nordisk,true
