@@ -40,7 +40,12 @@
     "emptyBasketHint": "Add at least one medicine above to search.",
     "rxBadge": "Rx",
     "rxWarning": "Prescription required — do not purchase without a valid prescription.",
-    "quickDemo": "Load 3-medicine demo list"
+    "quickDemo": "Load 3-medicine demo list",
+    "scanPrescription": "Scan prescription",
+    "scanning": "Reading prescription in memory...",
+    "trySampleRx": "Try sample prescription image",
+    "scanPrivacyNote": "Processed in memory only — never saved to disk or database.",
+    "scanFailed": "Could not read prescription image. Please type medicines manually."
   },
   "confirm": {
     "title": "Confirm your medicine list",

@@ -8,8 +8,15 @@ import { useSearchState } from "../lib/SearchContext";
 export function ConfirmPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const { medicines, addMedicine, removeMedicine, replaceMedicine } = useSearchState();
+  const { medicines, addMedicine, removeMedicine, replaceMedicine, scanCandidates } =
+    useSearchState();
   const [replacingId, setReplacingId] = useState<number | null>(null);
+
+  const scanInfoByMedId = new Map(
+    scanCandidates
+      .filter((c) => c.matched_medicine !== null)
+      .map((c) => [c.matched_medicine!.id, c])
+  );
 
   return (
     <div className="space-y-5">
@@ -59,6 +66,12 @@ export function ConfirmPage() {
                     <p className="text-xs text-slate-500">
                       {med.generic_name} · {med.company}
                     </p>
+                    {scanInfoByMedId.has(med.id) && (
+                      <p className="mt-0.5 text-[11px] text-brand-800">
+                        OCR: &ldquo;{scanInfoByMedId.get(med.id)!.raw_text}&rdquo; (
+                        {Math.round(scanInfoByMedId.get(med.id)!.match_score)}%)
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">

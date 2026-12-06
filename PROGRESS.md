@@ -49,3 +49,8 @@
 - **Done:** Built `POST /api/pings/verify` (max 3 pharmacies, 15-min cooldown), `GET /api/pings/status`, `POST /api/sim/pings/{id}/answer`, `POST /api/pharmacy/pings/{id}/answer`, optional Telegram bot webhook (`POST /api/bot/webhook` with `/start` deep-link + inline callbacks), and live 3s polling + auto re-rank in `ResultsPage` + Yes/No UI in `/sim` and `/dashboard`.
 - **Tested:** Passed `test_pings_and_bot.py` (cooldown, `/sim` reply -> search rank update, Telegram webhook linking + callback), `vitest`, `tsc`, `vite build`, and `ruff check .` (`32` backend + `1` frontend tests passed).
 - **Next:** Step B4 — implement in-memory Prescription OCR scan pipeline (`POST /api/prescription/scan`) with Pillow preprocessing, Tesseract `eng+ben`, optional LLM cleanup flag, privacy guarantee, and Home upload UI.
+
+## Step B4 — Prescription Scan Pipeline
+- **Done:** Built in-memory `POST /api/prescription/scan` (magic-byte JPG/PNG/WEBP validation, 8 MB limit, EXIF rotation, grayscale, median denoise, adaptive threshold, `eng+ben` Tesseract, optional `LLM_CLEANUP` flag, zero disk/DB/log retention), fixed exact-vs-fuzzy score tie-breaking in `medicine_service.py`, and wired scan + sample-prescription demo into `HomePage` -> `ConfirmPage`.
+- **Tested:** Passed `test_ocr.py` (format/magic-byte rejection, 8 MB limit, 3-medicine extraction, DB/log zero-persistence proof) and `ruff check .` (`36` backend + `1` frontend tests passed).
+- **Next:** Step B5 — implement Crowd Reports (`POST /api/reports/crowd`) with 10-min anti-abuse + rate limiting and "Found it" / "Not there" UI on Pharmacy detail, then tag `v0.2`.

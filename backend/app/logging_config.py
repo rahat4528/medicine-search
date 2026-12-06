@@ -30,3 +30,6 @@ def configure_logging(level: str = "INFO") -> None:
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     root.handlers = [handler]
+    # Suppress verbose third-party debug logs that mention image chunks or multipart boundaries
+    logging.getLogger("PIL").setLevel(logging.WARNING)
+    logging.getLogger("python_multipart").setLevel(logging.WARNING)

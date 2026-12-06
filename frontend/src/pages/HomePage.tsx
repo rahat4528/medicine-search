@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, LocateFixed, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowRight, Camera, FileImage, LocateFixed, Sparkles, Trash2, X } from "lucide-react";
 import { MedicineSearchInput } from "../components/MedicineSearchInput";
 import { useI18n } from "../i18n/I18nContext";
-import { DEFAULT_CENTER, suggestMedicines } from "../lib/api";
+import { DEFAULT_CENTER, scanPrescription, suggestMedicines } from "../lib/api";
 import { useSearchState } from "../lib/SearchContext";
 
 const RADIUS_OPTIONS = [1000, 3000, 5000, 10000];
@@ -11,12 +11,23 @@ const RADIUS_OPTIONS = [1000, 3000, 5000, 10000];
 export function HomePage() {
   const { t, formatNum } = useI18n();
   const navigate = useNavigate();
-  const { medicines, addMedicine, removeMedicine, clearMedicines, filters, setFilters } =
-    useSearchState();
+  const {
+    medicines,
+    setMedicines,
+    addMedicine,
+    removeMedicine,
+    clearMedicines,
+    setScanCandidates,
+    filters,
+    setFilters,
+  } = useSearchState();
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState<string | null>(null);
   const [demoLoading, setDemoLoading] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
 
   const handleUseLocation = () => {
     if (!navigator.geolocation) {
@@ -72,6 +83,42 @@ export function HomePage() {
     }
   };
 
+  const handleScanFile = async (file: File) => {
+    setScanning(true);
+    setScanError(null);
+    try {
+      const res = await scanPrescription(file);
+      const matched = res.candidates
+        .map((c) => c.matched_medicine)
+        .filter((m): m is NonNullable<typeof m> => m !== null);
+      setScanCandidates(res.candidates);
+      if (matched.length > 0) {
+        setMedicines(matched);
+      } else {
+        setScanError(res.message ?? t("home.scanFailed"));
+      }
+      navigate("/confirm");
+    } catch (err) {
+      setScanError(err instanceof Error ? err.message : t("home.scanFailed"));
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const handleTrySampleRx = async () => {
+    setScanning(true);
+    setScanError(null);
+    try {
+      const resp = await fetch("/sample_prescription.png");
+      const blob = await resp.blob();
+      const file = new File([blob], "sample_prescription.png", { type: "image/png" });
+      await handleScanFile(file);
+    } catch {
+      setScanError(t("home.scanFailed"));
+      setScanning(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-slate-50 p-5 shadow-sm">
@@ -88,15 +135,49 @@ export function HomePage() {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={handleLoadDemo}
-            disabled={demoLoading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-white px-3 py-2 text-xs font-semibold text-brand-800 shadow-sm transition hover:bg-brand-50 disabled:opacity-60"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            {t("home.quickDemo")}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleScanFile(file);
+                e.currentTarget.value = "";
+              }}
+            />
+            <button
+              type="button"
+              disabled={scanning}
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-brand-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-brand-800 disabled:opacity-60"
+            >
+              <Camera className="h-4 w-4" />
+              {scanning ? t("home.scanning") : t("home.scanPrescription")}
+            </button>
+
+            <button
+              type="button"
+              disabled={scanning}
+              onClick={() => void handleTrySampleRx()}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-brand-200 bg-white px-3 py-2 text-xs font-semibold text-brand-800 shadow-sm transition hover:bg-brand-50 disabled:opacity-60"
+            >
+              <FileImage className="h-3.5 w-3.5" />
+              {t("home.trySampleRx")}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLoadDemo}
+              disabled={demoLoading}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-60"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {t("home.quickDemo")}
+            </button>
+          </div>
 
           {medicines.length > 0 && (
             <button
@@ -109,6 +190,13 @@ export function HomePage() {
             </button>
           )}
         </div>
+
+        <p className="mt-2 text-[11px] text-slate-500">{t("home.scanPrivacyNote")}</p>
+        {scanError && (
+          <p className="mt-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+            {scanError}
+          </p>
+        )}
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

@@ -5,6 +5,7 @@ import type {
   PharmacyDashboard,
   PharmacyDetail,
   PingStatusBatchResponse,
+  PrescriptionScanResponse,
   SearchFilters,
   SearchResponse,
   SimInbox,
@@ -237,5 +238,19 @@ export async function pharmacyAnswerPing(
     headers: { "X-Pharmacy-Token": token },
     body: JSON.stringify({ items }),
   });
+}
+
+export async function scanPrescription(file: File): Promise<PrescriptionScanResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${API_BASE}/api/prescription/scan`, {
+    method: "POST",
+    body: form,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new ApiError(body?.detail ?? `HTTP ${res.status}`, res.status);
+  }
+  return (await res.json()) as PrescriptionScanResponse;
 }
 

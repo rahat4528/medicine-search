@@ -162,10 +162,11 @@ def parse_medicine_text(raw_text: str) -> ParsedMedicineQuery:
     )
 
 
-def _score_candidate(parsed: ParsedMedicineQuery, med: Medicine) -> float:
+def _score_candidate(parsed: ParsedMedicineQuery, med: Medicine) -> tuple[float, float]:
+    """Return (raw_sort_score, display_score_0_to_100)."""
     q_name = parsed.name_tokens or parsed.cleaned_text
     if not q_name:
-        return 0.0
+        return 0.0, 0.0
 
     brand_l = med.brand_name.lower()
     generic_l = med.generic_name.lower()
@@ -173,21 +174,21 @@ def _score_candidate(parsed: ParsedMedicineQuery, med: Medicine) -> float:
     if q_name == brand_l:
         name_score = 100.0
     elif q_name == generic_l:
-        name_score = 96.0
+        name_score = 94.0
     elif brand_l.startswith(q_name):
-        name_score = 92.0
-    elif generic_l.startswith(q_name):
         name_score = 88.0
+    elif generic_l.startswith(q_name):
+        name_score = 84.0
     else:
         brand_ratio = max(
             fuzz.WRatio(q_name, brand_l),
-            fuzz.partial_ratio(q_name, brand_l) * 0.92,
+            fuzz.partial_ratio(q_name, brand_l) * 0.88,
         )
         generic_ratio = max(
             fuzz.WRatio(q_name, generic_l),
-            fuzz.partial_ratio(q_name, generic_l) * 0.90,
+            fuzz.partial_ratio(q_name, generic_l) * 0.86,
         )
-        name_score = max(brand_ratio, generic_ratio * 0.96)
+        name_score = max(brand_ratio, generic_ratio * 0.95) * 0.85
 
     score = name_score
 
@@ -211,7 +212,9 @@ def _score_candidate(parsed: ParsedMedicineQuery, med: Medicine) -> float:
         else:
             score -= 12.0
 
-    return round(max(0.0, min(100.0, score)), 2)
+    raw = max(0.0, score)
+    display = round(min(100.0, raw), 2)
+    return raw, display
 
 
 def normalize(raw_text: str, db: Session, limit: int = 5, min_score: float = 45.0) -> list[tuple[Medicine, float]]:
@@ -222,15 +225,15 @@ def normalize(raw_text: str, db: Session, limit: int = 5, min_score: float = 45.
 
     parsed = parse_medicine_text(cleaned)
     all_meds = list(db.execute(select(Medicine)).scalars().all())
-    scored: list[tuple[Medicine, float]] = []
+    scored: list[tuple[Medicine, float, float]] = []
 
     for med in all_meds:
-        score = _score_candidate(parsed, med)
-        if score >= min_score:
-            scored.append((med, score))
+        raw, display = _score_candidate(parsed, med)
+        if display >= min_score:
+            scored.append((med, raw, display))
 
     scored.sort(key=lambda item: (-item[1], item[0].brand_name.lower()))
-    return scored[:limit]
+    return [(med, display) for med, _raw, display in scored[:limit]]
 
 
 def suggest_medicines(query: str, db: Session, limit: int = 10) -> list[Medicine]:
@@ -277,11 +280,11 @@ def suggest_medicines(query: str, db: Session, limit: int = 10) -> list[Medicine
     if len(candidates) < limit:
         candidates = list(db.execute(select(Medicine)).scalars().all())
 
-    scored = [(med, _score_candidate(parsed, med)) for med in candidates]
+    scored = [(med, *_score_candidate(parsed, med)) for med in candidates]
     # Keep matches with meaningful relevance
-    filtered = [item for item in scored if item[1] >= 45.0]
+    filtered = [item for item in scored if item[2] >= 45.0]
     filtered.sort(key=lambda item: (-item[1], item[0].brand_name.lower()))
-    return [med for med, _ in filtered[:limit]]
+    return [med for med, _raw, _disp in filtered[:limit]]
 
 
 def alternatives(medicine_id: int, db: Session) -> tuple[Medicine | None, list[Medicine]]:

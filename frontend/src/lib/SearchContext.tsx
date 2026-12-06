@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useState } from "react";
 import { DEFAULT_CENTER, DEFAULT_RADIUS_M } from "./api";
-import type { Medicine, SearchFilters, SearchResponse } from "./types";
+import type { Medicine, ScanCandidate, SearchFilters, SearchResponse } from "./types";
 
 interface SearchContextValue {
   medicines: Medicine[];
@@ -9,6 +9,8 @@ interface SearchContextValue {
   removeMedicine: (id: number) => void;
   replaceMedicine: (oldId: number, nextMed: Medicine) => void;
   clearMedicines: () => void;
+  scanCandidates: ScanCandidate[];
+  setScanCandidates: React.Dispatch<React.SetStateAction<ScanCandidate[]>>;
   filters: SearchFilters;
   setFilters: React.Dispatch<React.SetStateAction<SearchFilters>>;
   lastSearch: SearchResponse | null;
@@ -21,6 +23,7 @@ const LAST_SEARCH_CACHE_KEY = "ok_last_search_cache";
 
 export function SearchStateProvider({ children }: { children: React.ReactNode }) {
   const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [scanCandidates, setScanCandidates] = useState<ScanCandidate[]>([]);
   const [filters, setFilters] = useState<SearchFilters>({
     lat: DEFAULT_CENTER.lat,
     lng: DEFAULT_CENTER.lng,
@@ -54,7 +57,10 @@ export function SearchStateProvider({ children }: { children: React.ReactNode })
     });
   }, []);
 
-  const clearMedicines = useCallback(() => setMedicines([]), []);
+  const clearMedicines = useCallback(() => {
+    setMedicines([]);
+    setScanCandidates([]);
+  }, []);
 
   const setLastSearch = useCallback((resp: SearchResponse | null) => {
     setLastSearchState(resp);
@@ -78,6 +84,8 @@ export function SearchStateProvider({ children }: { children: React.ReactNode })
         removeMedicine,
         replaceMedicine,
         clearMedicines,
+        scanCandidates,
+        setScanCandidates,
         filters,
         setFilters,
         lastSearch,

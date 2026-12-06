@@ -254,3 +254,16 @@ export interface PingStatusBatchResponse {
   all_answered: boolean;
 }
 
+export interface ScanCandidate {
+  raw_text: string;
+  matched_medicine: Medicine | null;
+  match_score: number;
+}
+
+export interface PrescriptionScanResponse {
+  candidates: ScanCandidate[];
+  honesty_notice: string;
+  llm_cleanup_used: boolean;
+  message: string | null;
+}
+
