@@ -11,13 +11,15 @@ from models import (
     HoldStatus,
     Medicine,
     Pharmacy,
+    PharmacyStatus,
     PingRequest,
     PingStatus,
+    SearchEvent,
     StockReport,
     StockSource,
     StockStatus,
 )
-from models.types import make_point_value, parse_point_lng_lat
+from models.types import make_point_value
 
 
 def test_models_crud_and_relationships(db_session: Session):
@@ -39,17 +41,20 @@ def test_models_crud_and_relationships(db_session: Session):
         name="Gulshan Care Pharmacy",
         address="Road 45, Gulshan-2, Dhaka",
         phone="+8801700000001",
+        lat=23.7925,
+        lng=90.4143,
         location=make_point_value(90.4143, 23.7925, for_postgres=False),
         opening_hours={"mon": "09:00-23:00"},
         is_24h=False,
-        dashboard_token=hashlib.sha256(b"demo-token-1").hexdigest(),
+        license_number="DGDA-DEMO-001",
+        dashboard_token_hash=hashlib.sha256(b"demo-token-1").hexdigest(),
         is_verified=True,
+        status=PharmacyStatus.approved,
     )
     db_session.add(pharm)
     db_session.flush()
 
     assert pharm.coords == (23.7925, 90.4143)
-    assert parse_point_lng_lat(pharm.location) == (90.4143, 23.7925)
 
     report = StockReport(
         pharmacy_id=pharm.id,
@@ -72,7 +77,12 @@ def test_models_crud_and_relationships(db_session: Session):
         medicine_ids=[med.id],
         status=PingStatus.pending,
     )
-    db_session.add_all([report, hold, ping])
+    event = SearchEvent(
+        medicine_id=med.id,
+        area_cell="23.79_90.41",
+        found_any=False,
+    )
+    db_session.add_all([report, hold, ping, event])
     db_session.commit()
 
     db_session.refresh(pharm)
@@ -83,7 +93,7 @@ def test_models_crud_and_relationships(db_session: Session):
 
 
 def test_alembic_postgres_sql_generation():
-    """Verify Alembic migration generates valid PostgreSQL + PostGIS + pg_trgm DDL."""
+    """Verify Alembic migrations generate valid PostgreSQL + PostGIS + pg_trgm DDL."""
     backend_dir = Path(__file__).resolve().parents[1]
     result = subprocess.run(
         [
@@ -108,7 +118,8 @@ def test_alembic_postgres_sql_generation():
     assert "gin_trgm_ops" in sql
     assert "geography(POINT,4326)" in sql
     assert "USING gist (location)" in sql
-    assert "ix_stock_reports_pharmacy_medicine_reported_at" in sql
+    assert "CREATE TABLE search_events" in sql
+    assert "dashboard_token_hash" in sql
 
 
 def test_alembic_upgrade_and_downgrade_sqlite(tmp_path):

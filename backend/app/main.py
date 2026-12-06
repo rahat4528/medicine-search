@@ -4,8 +4,12 @@ import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 
 from app.config import get_settings
+from app.limiter import limiter
 from app.logging_config import configure_logging
 from routers.health import router as health_router
 
@@ -19,8 +23,11 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         description="Know before you go. Find which nearby pharmacy actually has your medicine in stock.",
-        version="0.1.0",
+        version="0.2.0",
     )
+
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
     app.add_middleware(
         CORSMiddleware,
@@ -29,6 +36,7 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["*"],
     )
+    app.add_middleware(SlowAPIMiddleware)
 
     @app.middleware("http")
     async def request_logging_and_headers(request: Request, call_next):

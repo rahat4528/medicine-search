@@ -7,6 +7,7 @@ geoalchemy2==0.17.1
 pydantic==2.11.2
 pydantic-settings==2.8.1
 python-multipart==0.0.20
+slowapi==0.1.9
 rapidfuzz==3.13.0
 pillow==11.1.0
 pytesseract==0.3.13

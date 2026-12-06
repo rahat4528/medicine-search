@@ -26,3 +26,9 @@ class PingStatus(str, enum.Enum):
     pending = "pending"
     answered = "answered"
     expired = "expired"
+
+
+class PharmacyStatus(str, enum.Enum):
+    pending = "pending"
+    approved = "approved"
+    rejected = "rejected"

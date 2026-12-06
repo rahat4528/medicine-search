@@ -13,6 +13,7 @@ def health_check() -> HealthResponse:
         status="ok",
         app_name=settings.app_name,
         timezone=settings.timezone,
+        distance_backend=settings.distance_backend,
         default_center={
             "lat": settings.default_center_lat,
             "lng": settings.default_center_lng,

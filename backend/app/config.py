@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 from pydantic import field_validator
@@ -17,6 +18,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     database_url: str = "sqlite:///./medicine_search_dev.db"
+    distance_backend: Literal["postgis", "haversine"] = "postgis"
 
     # Default center: Gulshan, Dhaka
     default_center_lat: float = 23.7925
@@ -39,7 +41,8 @@ class Settings(BaseSettings):
     telegram_bot_token: str = ""
     telegram_webhook_secret: str = ""
 
-    # Operational policies
+    # Admin & Security
+    admin_token: str = "dev-admin-token-change-in-prod"
     rate_limit_enabled: bool = True
     hold_expiry_minutes: int = 30
     phone_retention_hours: int = 24

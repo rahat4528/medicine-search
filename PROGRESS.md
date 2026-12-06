@@ -1,0 +1,11 @@
+# Progress Log — Medicine Search (Oushudh Khoj / ওষুধ খোঁজ)
+
+## Step A1 — Project Setup
+- **Done:** Created repo structure (`backend/`, `frontend/`, `scripts/`), `docker-compose.yml` (PostGIS + backend + frontend), `Makefile`, `.env.example`, structured JSON logging, CORS, `slowapi` rate-limit wiring, and `GET /api/health`.
+- **Tested:** Verified `docker compose config --quiet`, `pytest` (`test_health.py`), `ruff check .`, frontend Vite production build, and live Uvicorn `/api/health`.
+- **Next:** Step A2 — align database schema with `pharmacies.lat/lng`, `license_number`, `dashboard_token_hash`, `status`, and anonymous `search_events`.
+
+## Step A2 — Database Schema (Alembic)
+- **Done:** Aligned `pharmacies` (`lat`, `lng`, optional PostGIS `location`, `license_number`, `dashboard_token_hash`, `status`), added `search_events`, `slowapi` limiter, and Alembic migration `0002_phase_a_schema`.
+- **Tested:** Verified Alembic `--sql` PostgreSQL/PostGIS/pg_trgm DDL, SQLite upgrade/downgrade cycle, and CRUD/relationship tests (`4 passed`).
+- **Next:** Step A3 — create sample Bangladesh medicines & Dhaka pharmacies CSVs, idempotent seed & demo-reset, medicine importer, and sample prescription generator.
