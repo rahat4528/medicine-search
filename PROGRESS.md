@@ -29,3 +29,8 @@
 - **Done:** Built `DistanceBackend` (`postgis` + `haversine` fallback), `POST /api/search` (Asia/Dhaka `open_now`, `open_now_only`, `only_24h`, alternatives, 5-tier ranking, 2-pharmacy `best_split`, hard cap 30, anonymous `search_events`), and `GET /api/pharmacies/{id}`.
 - **Tested:** Passed 6 search/ranking/split/timezone/backend tests including the scripted 3-medicine demo scenario (`24 passed` total).
 - **Next:** Step A7 — build the mobile-first patient PWA (typed flow: Home, Confirm list, Results list + Leaflet map, Pharmacy detail) with EN/BN i18n, then tag `v0.1-mvp`.
+
+## Step A7 — Patient Frontend (Typed Flow) & MVP Tag
+- **Done:** Built mobile-first React + TypeScript + Tailwind PWA pages (`HomePage`, `ConfirmPage`, `ResultsPage` with List + Leaflet/OSM Map tabs, `PharmacyDetailPage`), EN/BN JSON i18n with browser-language fallback to Bangla and Bangla numerals toggle, `StatusBadge` (icons + text), and fixed `SearchContext` callback stability.
+- **Tested:** Passed `tsc --noEmit`, `vitest --run` (`TypedFlow.test.tsx`), `vite build`, `pytest` (`24 passed`), and `ruff check .`.
+- **Next:** Phase B Step B1 — implement Pharmacy Dashboard (magic-link auth, 1-tap stock toggles, opening-hours editor, and bulk CSV upload preview/apply).

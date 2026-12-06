@@ -1,0 +1,116 @@
+{
+  "app": {
+    "name": "Oushudh Khoj",
+    "subtitle": "Medicine Search",
+    "tagline": "Know before you go. Find which nearby pharmacy actually has your medicine in stock.",
+    "availabilityNotice": "Availability may be outdated. Please confirm with the pharmacy.",
+    "emergencyNotice": "In an emergency call 999 or go to the nearest hospital.",
+    "availabilityOnly": "Availability information only — no dosage or medical advice.",
+    "offlineBanner": "You are offline. Showing cached availability from your last search.",
+    "banglaNumerals": "বাংলা সংখ্যা"
+  },
+  "nav": {
+    "home": "Search",
+    "confirm": "Medicine List",
+    "results": "Results",
+    "simulator": "Simulator",
+    "dashboard": "Pharmacy",
+    "join": "Join",
+    "privacy": "Privacy"
+  },
+  "home": {
+    "heroTitle": "Find medicines in stock nearby",
+    "heroDesc": "Type medicine names or scan a printed prescription. See honest stock freshness before walking shop to shop.",
+    "searchPlaceholder": "Type brand or generic name (e.g., Napa, Sergel, নাপা)...",
+    "addMedicine": "Add",
+    "selectedCount": "{count} medicines selected",
+    "reviewList": "Review list & search",
+    "clearList": "Clear",
+    "locationLabel": "Your area",
+    "useMyLocation": "Use my location",
+    "locating": "Finding location...",
+    "locationUsingGps": "Using your GPS location",
+    "locationFallback": "Using default center (Gulshan, Dhaka). Location permission was unavailable.",
+    "radiusLabel": "Search radius",
+    "radiusKm": "{km} km",
+    "openNowOnly": "Open now only",
+    "only24h": "24-hour pharmacies only",
+    "includeAlternatives": "Include exact same-generic alternatives",
+    "searchNow": "Search nearby pharmacies",
+    "emptyBasketHint": "Add at least one medicine above to search.",
+    "rxBadge": "Rx",
+    "rxWarning": "Prescription required — do not purchase without a valid prescription.",
+    "quickDemo": "Load 3-medicine demo list"
+  },
+  "confirm": {
+    "title": "Confirm your medicine list",
+    "subtitle": "Review every item before searching. You can add, remove, or replace any medicine.",
+    "ocrHonesty": "Handwritten prescriptions can be misread. Always verify every medicine name and strength before searching.",
+    "empty": "Your medicine list is empty. Add medicines below or return to Search.",
+    "addMore": "Add another medicine",
+    "replace": "Replace",
+    "remove": "Remove",
+    "cancelReplace": "Cancel",
+    "searchBtn": "Find nearby pharmacies",
+    "backHome": "Back to Search"
+  },
+  "results": {
+    "title": "Nearby Pharmacies",
+    "subtitle": "Ranked by coverage, stock confidence, open hours, and distance.",
+    "listTab": "List View",
+    "mapTab": "Map View",
+    "editList": "Edit list",
+    "bestSplitTitle": "Best 2-Pharmacy Split",
+    "coverage": "{covered} of {total} medicines",
+    "openNow": "Open now",
+    "closedNow": "Closed",
+    "is24h": "24h",
+    "verified": "Verified",
+    "reliable": "Reliable",
+    "call": "Call",
+    "directions": "Directions",
+    "details": "Details",
+    "alternativeLabel": "Alternative: same generic. Ask the pharmacist to confirm.",
+    "emptyTitle": "No matching pharmacies found nearby",
+    "emptyDesc": "Try increasing your search radius or turning off the Open-now / 24h filter.",
+    "errorTitle": "Could not load pharmacy results",
+    "retry": "Retry search",
+    "loading": "Checking nearby pharmacy freshness...",
+    "distanceMeters": "{m} m",
+    "distanceKm": "{km} km",
+    "sourcesPrefix": "Sources:"
+  },
+  "status": {
+    "likely_in_stock": "Likely in stock",
+    "unconfirmed": "Unconfirmed",
+    "likely_out": "Likely out",
+    "no_data": "No data"
+  },
+  "sources": {
+    "owner_dashboard": "Owner",
+    "ping_reply": "Live ping",
+    "csv_upload": "Stock sheet",
+    "crowd": "Visitor report"
+  },
+  "detail": {
+    "backToResults": "Back to results",
+    "hoursTitle": "Opening Hours (Asia/Dhaka)",
+    "stockTitle": "Medicine Availability",
+    "noMedicines": "No recent stock reports in the last 48 hours for this pharmacy.",
+    "closedDay": "Closed",
+    "notFound": "Pharmacy not found."
+  },
+  "days": {
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday",
+    "sat": "Saturday",
+    "sun": "Sunday"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong."
+  }
+}

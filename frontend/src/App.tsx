@@ -1,12 +1,33 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Layout } from "./components/Layout";
+import { I18nProvider } from "./i18n/I18nContext";
+import { SearchStateProvider } from "./lib/SearchContext";
+import { ConfirmPage } from "./pages/ConfirmPage";
+import { HomePage } from "./pages/HomePage";
+import { PharmacyDetailPage } from "./pages/PharmacyDetailPage";
+import { ResultsPage } from "./pages/ResultsPage";
+
+export function AppRoutes() {
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/confirm" element={<ConfirmPage />} />
+        <Route path="/results" element={<ResultsPage />} />
+        <Route path="/pharmacy/:id" element={<PharmacyDetailPage />} />
+      </Routes>
+    </Layout>
+  );
+}
+
 export default function App() {
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center">
-        <h1 className="text-2xl font-bold text-brand-800">Oushudh Khoj / ওষুধ খোঁজ</h1>
-        <p className="mt-2 text-slate-600">
-          Know before you go. Find which nearby pharmacy actually has your medicine in stock.
-        </p>
-      </div>
-    </main>
+    <I18nProvider>
+      <SearchStateProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </SearchStateProvider>
+    </I18nProvider>
   );
 }

@@ -1,0 +1,193 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, Clock, MapPin, Navigation, Phone, ShieldCheck } from "lucide-react";
+import { StatusBadge } from "../components/StatusBadge";
+import { useI18n } from "../i18n/I18nContext";
+import { getPharmacyDetail } from "../lib/api";
+import { useSearchState } from "../lib/SearchContext";
+import type { PharmacyDetail } from "../lib/types";
+
+const DAY_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+export function PharmacyDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const { t } = useI18n();
+  const { medicines } = useSearchState();
+  const [detail, setDetail] = useState<PharmacyDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const pharmacyId = Number(id);
+    if (!pharmacyId) {
+      setError(t("detail.notFound"));
+      setLoading(false);
+      return;
+    }
+
+    (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const resp = await getPharmacyDetail(
+          pharmacyId,
+          medicines.map((m) => m.id)
+        );
+        if (!cancelled) setDetail(resp);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : t("detail.notFound"));
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, medicines, t]);
+
+  if (loading) {
+    return (
+      <div className="space-y-3">
+        <div className="h-32 animate-pulse rounded-2xl bg-white border border-slate-200" />
+        <div className="h-48 animate-pulse rounded-2xl bg-white border border-slate-200" />
+      </div>
+    );
+  }
+
+  if (error || !detail) {
+    return (
+      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center space-y-3">
+        <p className="font-semibold text-rose-900">{error ?? t("detail.notFound")}</p>
+        <Link
+          to="/results"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {t("detail.backToResults")}
+        </Link>
+      </div>
+    );
+  }
+
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${detail.lat},${detail.lng}`;
+
+  return (
+    <div className="space-y-5">
+      <Link
+        to="/results"
+        className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-brand-800 hover:underline"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        {t("detail.backToResults")}
+      </Link>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{detail.name}</h1>
+              {detail.is_verified && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {t("results.verified")}
+                </span>
+              )}
+              {detail.is_24h && (
+                <span className="rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-800">
+                  {t("results.is24h")}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
+              <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
+              {detail.address}
+            </p>
+          </div>
+
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
+              detail.open_now
+                ? "bg-emerald-100 text-emerald-900"
+                : "bg-rose-100 text-rose-900"
+            }`}
+          >
+            <Clock className="h-3.5 w-3.5" />
+            {detail.open_now ? t("results.openNow") : t("results.closedNow")}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <a
+            href={`tel:${detail.phone}`}
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+          >
+            <Phone className="h-4 w-4 text-brand-700" />
+            {t("results.call")}
+          </a>
+          <a
+            href={directionsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
+          >
+            <Navigation className="h-4 w-4" />
+            {t("results.directions")}
+          </a>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+        <h2 className="text-base font-bold text-slate-900">{t("detail.stockTitle")}</h2>
+        {detail.medicines.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("detail.noMedicines")}</p>
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {detail.medicines.map((m) => (
+              <li key={m.medicine_id} className="py-3 space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-semibold text-slate-900">{m.brand_name}</span>{" "}
+                    <span className="text-xs text-slate-600">
+                      {m.strength} · {m.dosage_form}
+                    </span>
+                  </div>
+                  <StatusBadge statusCode={m.status_code} />
+                </div>
+                <div className="flex flex-wrap justify-between text-xs text-slate-500">
+                  <span>{m.freshness_label}</span>
+                  {m.sources.length > 0 && (
+                    <span>
+                      {t("results.sourcesPrefix")}{" "}
+                      {m.sources.map((s) => t(`sources.${s}`)).join(", ")}
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+        <h2 className="text-base font-bold text-slate-900">{t("detail.hoursTitle")}</h2>
+        <dl className="divide-y divide-slate-100 text-sm">
+          {DAY_ORDER.map((day) => {
+            const val = detail.opening_hours[day] ?? "09:00-23:00";
+            return (
+              <div key={day} className="flex justify-between py-2">
+                <dt className="font-medium text-slate-700">{t(`days.${day}`)}</dt>
+                <dd className="text-slate-600">
+                  {val === "closed" ? t("detail.closedDay") : val}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
+    </div>
+  );
+}

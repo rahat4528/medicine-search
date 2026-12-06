@@ -1,0 +1,79 @@
+import type { Medicine, PharmacyDetail, SearchFilters, SearchResponse } from "./types";
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
+
+export const DEFAULT_CENTER = {
+  lat: Number(import.meta.env.VITE_DEFAULT_CENTER_LAT ?? 23.7925),
+  lng: Number(import.meta.env.VITE_DEFAULT_CENTER_LNG ?? 90.4143),
+};
+
+export const DEFAULT_RADIUS_M = Number(import.meta.env.VITE_DEFAULT_RADIUS_M ?? 3000);
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers ?? {}),
+    },
+  });
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const body = await res.json();
+      if (body?.detail) {
+        detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+      }
+    } catch {
+      // ignore json parse failure
+    }
+    throw new ApiError(detail, res.status);
+  }
+  return (await res.json()) as T;
+}
+
+export async function suggestMedicines(query: string): Promise<Medicine[]> {
+  const res = await requestJson<{ query: string; items: Medicine[] }>(
+    `/api/medicines/suggest?q=${encodeURIComponent(query)}`
+  );
+  return res.items;
+}
+
+export async function searchPharmacies(
+  medicineIds: number[],
+  filters: SearchFilters
+): Promise<SearchResponse> {
+  return requestJson<SearchResponse>("/api/search", {
+    method: "POST",
+    body: JSON.stringify({
+      lat: filters.lat,
+      lng: filters.lng,
+      radius_m: filters.radius_m,
+      medicine_ids: medicineIds,
+      include_alternatives: filters.include_alternatives,
+      open_now_only: filters.open_now_only,
+      only_24h: filters.only_24h,
+      page: 1,
+      page_size: 30,
+    }),
+  });
+}
+
+export async function getPharmacyDetail(
+  pharmacyId: number,
+  medicineIds?: number[]
+): Promise<PharmacyDetail> {
+  const qs =
+    medicineIds && medicineIds.length > 0
+      ? `?${medicineIds.map((id) => `medicine_ids=${id}`).join("&")}`
+      : "";
+  return requestJson<PharmacyDetail>(`/api/pharmacies/${pharmacyId}${qs}`);
+}
