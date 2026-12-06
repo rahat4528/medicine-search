@@ -40,6 +40,12 @@ export function ConfirmPage() {
         <p>{t("confirm.ocrHonesty")}</p>
       </div>
 
+      {medicines.some((m) => m.rx_required) && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-900">
+          {t("home.rxWarning")}
+        </div>
+      )}
+
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         {medicines.length === 0 ? (
           <p className="py-4 text-center text-sm text-slate-500">{t("confirm.empty")}</p>

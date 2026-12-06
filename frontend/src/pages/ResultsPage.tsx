@@ -108,6 +108,7 @@ export function ResultsPage() {
 
   const staleTargets = (data?.results ?? [])
     .filter((p) => p.open_now && (p.has_stale_items || !p.covers_all))
+    .sort((a, b) => Number(b.has_stale_items) - Number(a.has_stale_items))
     .slice(0, 3);
 
   const handleVerifyNow = async () => {

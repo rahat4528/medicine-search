@@ -129,10 +129,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="mx-auto max-w-4xl space-y-2 px-4 py-4 text-xs text-slate-600">
           <p className="font-medium text-slate-700">{t("app.availabilityNotice")}</p>
           <p>{t("app.availabilityOnly")}</p>
-          <p className="inline-flex items-center gap-1.5 font-semibold text-rose-700">
-            <PhoneCall className="h-3.5 w-3.5 shrink-0" />
-            {t("app.emergencyNotice")}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <p className="inline-flex items-center gap-1.5 font-semibold text-rose-700">
+              <PhoneCall className="h-3.5 w-3.5 shrink-0" />
+              {t("app.emergencyNotice")}
+            </p>
+            <div className="flex items-center gap-3 text-slate-500">
+              <Link to="/admin" className="hover:text-brand-800 hover:underline">
+                {t("admin.title")}
+              </Link>
+              <Link to="/admin/insights" className="hover:text-brand-800 hover:underline">
+                {t("admin.insightsNav")}
+              </Link>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

@@ -64,3 +64,8 @@
 - **Done:** Built public `POST /api/pharmacies/join` + `/join` map-pin form, `ADMIN_TOKEN` `/api/admin/pharmacies` approve/reject + `/admin`, `GET /api/admin/insights` + `/admin/insights`, `/privacy` page, `public/sw.js` offline app-shell caching + cached last search, and tightened security headers + `Cache-Control: no-store` on sensitive endpoints.
 - **Tested:** Passed `test_admin_and_join.py`, `test_security.py` (headers, zero phone logging, rate limit 429 enforcement), `vitest`, `tsc`, `vite build`, `ruff check .` (`43` backend tests passed, `89%` service coverage).
 - **Next:** Phase D Step D1 — expand frontend component tests (Hold flow, Verify now, Confirm list, EN/BN across pages), add scripted E2E happy-path verification, and perform a full hackathon-judge review & polish pass.
+
+## Step D1 — Testing and Judge Review
+- **Done:** Fixed judge-review findings (added `rx_required` warning on `ConfirmPage`, prioritized stale pharmacies first in `Verify now`, added `/admin` and `/admin/insights` footer links), wrote `test_e2e_happy_path.py`, `scripts/e2e_demo_check.py`, and `PhaseBAndI18n.test.tsx`.
+- **Tested:** Passed all 45 backend tests (`90%` service coverage), `ruff check .`, `tsc --noEmit`, 4 Vitest component/i18n-parity tests, and `vite build`.
+- **Next:** Step D2 — write final `README.md`, `DEMO.md`, `PITCH.md`, and `DEPLOY.md`, run final verification, and tag `v1.0`.
