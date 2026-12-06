@@ -124,3 +124,73 @@ export interface SearchFilters {
   only_24h: boolean;
   usingGps: boolean;
 }
+
+export type StockStatus = "in_stock" | "low" | "out_of_stock";
+
+export interface DashboardMedicineRow {
+  medicine_id: number;
+  brand_name: string;
+  generic_name: string;
+  strength: string;
+  dosage_form: string;
+  rx_required: boolean;
+  latest_status: StockStatus | null;
+  last_confirmed_at: string | null;
+  freshness_label: string;
+}
+
+export interface DashboardHoldItem {
+  id: number;
+  medicine_ids: number[];
+  medicine_names: string[];
+  patient_first_name: string;
+  patient_phone: string | null;
+  status: string;
+  created_at: string;
+  expires_at: string;
+}
+
+export interface DashboardPingItem {
+  id: number;
+  medicine_ids: number[];
+  medicine_names: string[];
+  status: string;
+  created_at: string;
+}
+
+export interface PharmacyDashboard {
+  pharmacy_id: number;
+  name: string;
+  address: string;
+  phone: string;
+  is_24h: boolean;
+  is_verified: boolean;
+  opening_hours: Record<string, string>;
+  medicines: DashboardMedicineRow[];
+  pending_holds: DashboardHoldItem[];
+  pending_pings: DashboardPingItem[];
+}
+
+export interface BulkCsvResponse {
+  total_rows: number;
+  applied: boolean;
+  applied_count: number;
+  matched: Array<{
+    row_number: number;
+    raw_medicine: string;
+    raw_strength: string;
+    parsed_status: StockStatus;
+    medicine_id: number;
+    matched_brand: string;
+    matched_generic: string;
+    matched_strength: string;
+  }>;
+  unmatched: Array<{
+    row_number: number;
+    raw_medicine: string;
+    raw_strength: string;
+    raw_status: string;
+    reason: string;
+  }>;
+}
+

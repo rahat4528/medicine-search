@@ -3,6 +3,7 @@ import { Layout } from "./components/Layout";
 import { I18nProvider } from "./i18n/I18nContext";
 import { SearchStateProvider } from "./lib/SearchContext";
 import { ConfirmPage } from "./pages/ConfirmPage";
+import { DashboardPage } from "./pages/DashboardPage";
 import { HomePage } from "./pages/HomePage";
 import { PharmacyDetailPage } from "./pages/PharmacyDetailPage";
 import { ResultsPage } from "./pages/ResultsPage";
@@ -15,6 +16,7 @@ export function AppRoutes() {
         <Route path="/confirm" element={<ConfirmPage />} />
         <Route path="/results" element={<ResultsPage />} />
         <Route path="/pharmacy/:id" element={<PharmacyDetailPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
       </Routes>
     </Layout>
   );

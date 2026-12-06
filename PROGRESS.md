@@ -34,3 +34,8 @@
 - **Done:** Built mobile-first React + TypeScript + Tailwind PWA pages (`HomePage`, `ConfirmPage`, `ResultsPage` with List + Leaflet/OSM Map tabs, `PharmacyDetailPage`), EN/BN JSON i18n with browser-language fallback to Bangla and Bangla numerals toggle, `StatusBadge` (icons + text), and fixed `SearchContext` callback stability.
 - **Tested:** Passed `tsc --noEmit`, `vitest --run` (`TypedFlow.test.tsx`), `vite build`, `pytest` (`24 passed`), and `ruff check .`.
 - **Next:** Phase B Step B1 — implement Pharmacy Dashboard (magic-link auth, 1-tap stock toggles, opening-hours editor, and bulk CSV upload preview/apply).
+
+## Step B1 — Pharmacy Dashboard and CSV Upload
+- **Done:** Implemented magic-link SHA-256 + `hmac.compare_digest` auth (`GET /api/pharmacy/me`), 1-tap `POST /api/pharmacy/stock`, `PUT /api/pharmacy/hours`, `POST /api/pharmacy/stock/bulk-csv` (preview + apply, max 5,000 rows), source-level confidence refresh, and `/dashboard` UI.
+- **Tested:** Passed `test_pharmacy_dashboard.py` (auth failures, immediate search refresh on toggle, hours, CSV preview/apply, >5,000 row limit), `tsc`, `vitest`, `vite build`, and `ruff check .` (`27` backend + `1` frontend tests passed).
+- **Next:** Step B2 — implement Hold Request state machine, 24h phone cleanup/expiry background task, and `/sim` Pharmacy Simulator.

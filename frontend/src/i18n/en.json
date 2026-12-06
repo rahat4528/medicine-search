@@ -112,5 +112,33 @@
   "common": {
     "loading": "Loading...",
     "error": "Something went wrong."
+  },
+  "dashboard": {
+    "title": "Pharmacy Owner Dashboard",
+    "subtitle": "Update stock availability in one tap, manage opening hours, or upload a CSV sheet.",
+    "tokenLabel": "Magic Dashboard Token",
+    "tokenPlaceholder": "Enter pharmacy token (e.g., demo-pharmacy-1)",
+    "unlock": "Open Dashboard",
+    "demoQuickLogin": "Quick demo login:",
+    "logout": "Switch pharmacy",
+    "searchMeds": "Search medicine to update...",
+    "inStock": "In stock",
+    "low": "Low",
+    "out": "Out",
+    "saved": "Saved",
+    "hoursTitle": "Opening Hours",
+    "is24hToggle": "Open 24 hours",
+    "saveHours": "Save Hours",
+    "hoursSaved": "Opening hours updated.",
+    "csvTitle": "Bulk CSV Stock Upload",
+    "csvHint": "Columns: brand (or generic), strength, status (in_stock / low / out_of_stock). Max 5,000 rows.",
+    "previewCsv": "Preview CSV",
+    "applyCsv": "Apply {count} Matched Updates",
+    "matchedCount": "Matched: {count}",
+    "unmatchedCount": "Unmatched: {count}",
+    "csvApplied": "Applied {count} stock updates.",
+    "pendingHolds": "Pending Hold Requests",
+    "pendingPings": "Pending Availability Pings",
+    "nonePending": "None pending right now."
   }
 }

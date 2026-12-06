@@ -112,5 +112,33 @@
   "common": {
     "loading": "লোড হচ্ছে...",
     "error": "কিছু একটা সমস্যা হয়েছে।"
+  },
+  "dashboard": {
+    "title": "ফার্মেসি ড্যাশবোর্ড",
+    "subtitle": "এক ট্যাপে ওষুধের মজুদ আপডেট করুন, খোলা থাকার সময় ঠিক করুন বা CSV তালিকা আপলোড করুন।",
+    "tokenLabel": "ম্যাজিক ড্যাশবোর্ড টোকেন",
+    "tokenPlaceholder": "ফার্মেসি টোকেন লিখুন (যেমন: demo-pharmacy-1)",
+    "unlock": "ড্যাশবোর্ড খুলুন",
+    "demoQuickLogin": "দ্রুত ডেমো লগইন:",
+    "logout": "ফার্মেসি বদলান",
+    "searchMeds": "আপডেট করতে ওষুধ খুঁজুন...",
+    "inStock": "আছে",
+    "low": "কম আছে",
+    "out": "নেই",
+    "saved": "সংরক্ষিত",
+    "hoursTitle": "খোলা থাকার সময়",
+    "is24hToggle": "২৪ ঘণ্টা খোলা",
+    "saveHours": "সময় সংরক্ষণ করুন",
+    "hoursSaved": "খোলা থাকার সময় আপডেট হয়েছে।",
+    "csvTitle": "CSV দিয়ে একসাথে মজুদ আপডেট",
+    "csvHint": "কলাম: brand (বা generic), strength, status (in_stock / low / out_of_stock)। সর্বোচ্চ ৫,০০০ সারি।",
+    "previewCsv": "CSV প্রিভিউ দেখুন",
+    "applyCsv": "{count}টি মিলে যাওয়া আপডেট প্রয়োগ করুন",
+    "matchedCount": "মিলেছে: {count}",
+    "unmatchedCount": "মেলেনি: {count}",
+    "csvApplied": "{count}টি মজুদের তথ্য আপডেট হয়েছে।",
+    "pendingHolds": "অপেক্ষমাণ হোল্ড অনুরোধ",
+    "pendingPings": "অপেক্ষমাণ যাচাই পিং",
+    "nonePending": "এই মুহূর্তে কোনো অনুরোধ বাকি নেই।"
   }
 }

@@ -86,12 +86,25 @@ def compute_confidence(
             is_stale=True,
         )
 
+    # For pharmacy-originated sources (owner_dashboard, ping_reply, csv_upload),
+    # keep the most recent report per source so an owner toggling stock updates confidence immediately.
+    latest_by_pharm_source: dict[StockSource, StockReport] = {}
+    effective_reports: list[StockReport] = []
+    for r in recent:
+        if r.source == StockSource.crowd:
+            effective_reports.append(r)
+        else:
+            prev = latest_by_pharm_source.get(r.source)
+            if prev is None or _ensure_utc(r.reported_at) > _ensure_utc(prev.reported_at):
+                latest_by_pharm_source[r.source] = r
+    effective_reports.extend(latest_by_pharm_source.values())
+
     weighted_sum = 0.0
     weight_total = 0.0
     contributing_sources: set[str] = set()
     latest_ts: datetime | None = None
 
-    for r in recent:
+    for r in effective_reports:
         rep_at = _ensure_utc(r.reported_at)
         if latest_ts is None or rep_at > latest_ts:
             latest_ts = rep_at

@@ -1,4 +1,12 @@
-import type { Medicine, PharmacyDetail, SearchFilters, SearchResponse } from "./types";
+import type {
+  BulkCsvResponse,
+  Medicine,
+  PharmacyDashboard,
+  PharmacyDetail,
+  SearchFilters,
+  SearchResponse,
+  StockStatus,
+} from "./types";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
 
@@ -77,3 +85,60 @@ export async function getPharmacyDetail(
       : "";
   return requestJson<PharmacyDetail>(`/api/pharmacies/${pharmacyId}${qs}`);
 }
+
+export async function getPharmacyDashboard(
+  token: string,
+  q = ""
+): Promise<PharmacyDashboard> {
+  return requestJson<PharmacyDashboard>(
+    `/api/pharmacy/me?q=${encodeURIComponent(q)}`,
+    {
+      headers: { "X-Pharmacy-Token": token },
+    }
+  );
+}
+
+export async function updatePharmacyStock(
+  token: string,
+  medicineId: number,
+  status: StockStatus
+): Promise<void> {
+  await requestJson("/api/pharmacy/stock", {
+    method: "POST",
+    headers: { "X-Pharmacy-Token": token },
+    body: JSON.stringify({ medicine_id: medicineId, status }),
+  });
+}
+
+export async function updatePharmacyHours(
+  token: string,
+  is24h: boolean,
+  openingHours: Record<string, string>
+): Promise<PharmacyDashboard> {
+  return requestJson<PharmacyDashboard>("/api/pharmacy/hours", {
+    method: "PUT",
+    headers: { "X-Pharmacy-Token": token },
+    body: JSON.stringify({ is_24h: is24h, opening_hours: openingHours }),
+  });
+}
+
+export async function uploadPharmacyBulkCsv(
+  token: string,
+  file: File,
+  apply: boolean
+): Promise<BulkCsvResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("apply", String(apply));
+  const res = await fetch(`${API_BASE}/api/pharmacy/stock/bulk-csv`, {
+    method: "POST",
+    headers: { "X-Pharmacy-Token": token },
+    body: form,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new ApiError(body?.detail ?? `HTTP ${res.status}`, res.status);
+  }
+  return (await res.json()) as BulkCsvResponse;
+}
+
