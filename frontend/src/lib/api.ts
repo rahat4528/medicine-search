@@ -254,3 +254,15 @@ export async function scanPrescription(file: File): Promise<PrescriptionScanResp
   return (await res.json()) as PrescriptionScanResponse;
 }
 
+export async function submitCrowdReport(payload: {
+  pharmacy_id: number;
+  medicine_id: number;
+  found: boolean;
+  session_id: string;
+}): Promise<{ status_code: string; label: string; score: number | null; freshness_label: string }> {
+  return requestJson("/api/reports/crowd", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+

@@ -54,3 +54,8 @@
 - **Done:** Built in-memory `POST /api/prescription/scan` (magic-byte JPG/PNG/WEBP validation, 8 MB limit, EXIF rotation, grayscale, median denoise, adaptive threshold, `eng+ben` Tesseract, optional `LLM_CLEANUP` flag, zero disk/DB/log retention), fixed exact-vs-fuzzy score tie-breaking in `medicine_service.py`, and wired scan + sample-prescription demo into `HomePage` -> `ConfirmPage`.
 - **Tested:** Passed `test_ocr.py` (format/magic-byte rejection, 8 MB limit, 3-medicine extraction, DB/log zero-persistence proof) and `ruff check .` (`36` backend + `1` frontend tests passed).
 - **Next:** Step B5 — implement Crowd Reports (`POST /api/reports/crowd`) with 10-min anti-abuse + rate limiting and "Found it" / "Not there" UI on Pharmacy detail, then tag `v0.2`.
+
+## Step B5 — Crowd Reports & Phase B Tag
+- **Done:** Built `POST /api/reports/crowd` with 10-min per-session anti-abuse + crowd-only confidence cap (`0.55`), added "Found it" / "Not there" + Hold actions on `PharmacyDetailPage`.
+- **Tested:** Passed `test_crowd_reports.py` (capped confidence, 10-min 429 cooldown, opposing report drop), `vitest`, `tsc`, `vite build`, and `ruff check .` (`37` backend + `1` frontend tests passed).
+- **Next:** Phase C Step C1 — implement Pharmacy Join onboarding, Admin approval flow (`ADMIN_TOKEN`), and Reliable badge (`>=80%` agreement over `>=10` points).

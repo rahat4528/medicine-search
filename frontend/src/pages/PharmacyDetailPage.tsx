@@ -1,59 +1,85 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Clock, MapPin, Navigation, Phone, ShieldCheck } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  BookmarkCheck,
+  Clock,
+  MapPin,
+  Navigation,
+  Phone,
+  ShieldCheck,
+  ThumbsDown,
+  ThumbsUp,
+} from "lucide-react";
+import { HoldModal } from "../components/HoldModal";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/I18nContext";
-import { getPharmacyDetail } from "../lib/api";
+import { getPharmacyDetail, submitCrowdReport } from "../lib/api";
 import { useSearchState } from "../lib/SearchContext";
+import { getOrCreateSessionId } from "../lib/session";
 import type { PharmacyDetail } from "../lib/types";
 
 const DAY_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 export function PharmacyDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { t } = useI18n();
   const { medicines } = useSearchState();
   const [detail, setDetail] = useState<PharmacyDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reportNotice, setReportNotice] = useState<string | null>(null);
+  const [showHold, setShowHold] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
+  const loadDetail = useCallback(async () => {
     const pharmacyId = Number(id);
     if (!pharmacyId) {
       setError(t("detail.notFound"));
       setLoading(false);
       return;
     }
-
-    (async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const resp = await getPharmacyDetail(
-          pharmacyId,
-          medicines.map((m) => m.id)
-        );
-        if (!cancelled) setDetail(resp);
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : t("detail.notFound"));
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
+    setLoading(true);
+    setError(null);
+    try {
+      const resp = await getPharmacyDetail(
+        pharmacyId,
+        medicines.map((m) => m.id)
+      );
+      setDetail(resp);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("detail.notFound"));
+    } finally {
+      setLoading(false);
+    }
   }, [id, medicines, t]);
+
+  useEffect(() => {
+    void loadDetail();
+  }, [loadDetail]);
+
+  const handleCrowdReport = async (medicineId: number, found: boolean) => {
+    if (!detail) return;
+    setReportNotice(null);
+    try {
+      await submitCrowdReport({
+        pharmacy_id: detail.pharmacy_id,
+        medicine_id: medicineId,
+        found,
+        session_id: getOrCreateSessionId(),
+      });
+      setReportNotice(t("detail.reportThanks"));
+      await loadDetail();
+    } catch (err) {
+      setReportNotice(err instanceof Error ? err.message : t("common.error"));
+    }
+  };
 
   if (loading) {
     return (
       <div className="space-y-3">
-        <div className="h-32 animate-pulse rounded-2xl bg-white border border-slate-200" />
-        <div className="h-48 animate-pulse rounded-2xl bg-white border border-slate-200" />
+        <div className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <div className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white" />
       </div>
     );
   }
@@ -96,6 +122,11 @@ export function PharmacyDetailPage() {
                   {t("results.verified")}
                 </span>
               )}
+              {detail.is_reliable && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                  {t("results.reliable")}
+                </span>
+              )}
               {detail.is_24h && (
                 <span className="rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-800">
                   {t("results.is24h")}
@@ -120,7 +151,7 @@ export function PharmacyDetailPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <a
             href={`tel:${detail.phone}`}
             className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
@@ -132,22 +163,42 @@ export function PharmacyDetailPage() {
             href={directionsUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
           >
-            <Navigation className="h-4 w-4" />
+            <Navigation className="h-4 w-4 text-brand-700" />
             {t("results.directions")}
           </a>
+          {detail.medicines.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowHold(true)}
+              className="col-span-2 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 sm:col-span-1"
+            >
+              <BookmarkCheck className="h-4 w-4" />
+              {t("hold.button")}
+            </button>
+          )}
         </div>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-        <h2 className="text-base font-bold text-slate-900">{t("detail.stockTitle")}</h2>
+        <div>
+          <h2 className="text-base font-bold text-slate-900">{t("detail.stockTitle")}</h2>
+          <p className="text-xs text-slate-500">{t("detail.reportHint")}</p>
+        </div>
+
+        {reportNotice && (
+          <div className="rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-900">
+            {reportNotice}
+          </div>
+        )}
+
         {detail.medicines.length === 0 ? (
           <p className="text-sm text-slate-500">{t("detail.noMedicines")}</p>
         ) : (
           <ul className="divide-y divide-slate-100">
             {detail.medicines.map((m) => (
-              <li key={m.medicine_id} className="py-3 space-y-1">
+              <li key={m.medicine_id} className="py-3 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="font-semibold text-slate-900">{m.brand_name}</span>{" "}
@@ -165,6 +216,24 @@ export function PharmacyDetailPage() {
                       {m.sources.map((s) => t(`sources.${s}`)).join(", ")}
                     </span>
                   )}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleCrowdReport(m.medicine_id, true)}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                  >
+                    <ThumbsUp className="h-3.5 w-3.5" />
+                    {t("detail.foundIt")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleCrowdReport(m.medicine_id, false)}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100"
+                  >
+                    <ThumbsDown className="h-3.5 w-3.5" />
+                    {t("detail.notThere")}
+                  </button>
                 </div>
               </li>
             ))}
@@ -188,6 +257,20 @@ export function PharmacyDetailPage() {
           })}
         </dl>
       </section>
+
+      {showHold && (
+        <HoldModal
+          pharmacyId={detail.pharmacy_id}
+          pharmacyName={detail.name}
+          medicineIds={detail.medicines.map((m) => m.medicine_id)}
+          medicineNames={detail.medicines.map((m) => `${m.brand_name} ${m.strength}`)}
+          onClose={() => setShowHold(false)}
+          onCreated={(holdId) => {
+            setShowHold(false);
+            navigate(`/holds/${holdId}`);
+          }}
+        />
+      )}
     </div>
   );
 }

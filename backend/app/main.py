@@ -22,6 +22,7 @@ from routers.medicines import router as medicines_router
 from routers.ocr import router as ocr_router
 from routers.pharmacy import router as pharmacy_router
 from routers.pings import router as pings_router
+from routers.reports import router as reports_router
 from routers.search import router as search_router
 from routers.sim import router as sim_router
 from services.hold_service import run_hold_maintenance
@@ -113,6 +114,7 @@ def create_app() -> FastAPI:
     app.include_router(pharmacy_router)
     app.include_router(holds_router)
     app.include_router(pings_router)
+    app.include_router(reports_router)
     app.include_router(ocr_router)
     app.include_router(sim_router)
     app.include_router(bot_router)

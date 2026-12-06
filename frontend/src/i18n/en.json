@@ -107,7 +107,11 @@
     "stockTitle": "Medicine Availability",
     "noMedicines": "No recent stock reports in the last 48 hours for this pharmacy.",
     "closedDay": "Closed",
-    "notFound": "Pharmacy not found."
+    "notFound": "Pharmacy not found.",
+    "foundIt": "Found it",
+    "notThere": "Not there",
+    "reportThanks": "Thank you! Visitor report recorded.",
+    "reportHint": "Visited recently? Help others by sharing what you saw."
   },
   "days": {
     "mon": "Monday",
