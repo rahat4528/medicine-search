@@ -69,3 +69,8 @@
 - **Done:** Fixed judge-review findings (added `rx_required` warning on `ConfirmPage`, prioritized stale pharmacies first in `Verify now`, added `/admin` and `/admin/insights` footer links), wrote `test_e2e_happy_path.py`, `scripts/e2e_demo_check.py`, and `PhaseBAndI18n.test.tsx`.
 - **Tested:** Passed all 45 backend tests (`90%` service coverage), `ruff check .`, `tsc --noEmit`, 4 Vitest component/i18n-parity tests, and `vite build`.
 - **Next:** Step D2 — write final `README.md`, `DEMO.md`, `PITCH.md`, and `DEPLOY.md`, run final verification, and tag `v1.0`.
+
+## Step D2 — Docs, Demo, Pitch, Deploy & Release Tag v1.0
+- **Done:** Authored complete `README.md` (with Mermaid architecture, confidence formula, Decisions, honest limitations, future work), `DEMO.md` (2-minute script + backup plan), `PITCH.md` (5-min pitch, 6-slide outline, criteria table, 5 judge Q&A), and `DEPLOY.md` (free-tier + `DISTANCE_BACKEND=haversine` notes).
+- **Tested:** Verified `docker compose config --quiet`, `alembic upgrade head` -> `seed_data --demo-reset` -> live Uvicorn `/api/health`, `/api/medicines/suggest`, and `/api/search`, plus `45` backend pytest (`90%` service coverage), `ruff check .`, `tsc --noEmit`, `4` Vitest tests, and `vite build`.
+- **Next:** Ready to demo from tag `v1.0` (`docker compose up` + `make demo-reset`).
