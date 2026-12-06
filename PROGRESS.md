@@ -19,3 +19,8 @@
 - **Done:** Implemented `GET /api/medicines/suggest?q=`, `POST /api/medicines/normalize`, `GET /api/medicines/{id}/alternatives`, Bangla transliteration, strength/form token parsing, and exact generic+strength+form matching.
 - **Tested:** Passed `test_medicines.py` (prefix, generic, Bangla, typo+0.5g+form normalization, exact alternatives, top-10 cap) and `ruff check .` (`11 passed`).
 - **Next:** Step A5 — build the Stock Confidence Engine with time decay, source weights, human freshness labels, and crowd anti-abuse.
+
+## Step A5 — Stock Confidence Engine
+- **Done:** Implemented 48h time-decayed weighted confidence scoring (`owner_dashboard` 1.0, `ping_reply` 0.9, `csv_upload` 0.85, `crowd` 0.5; half-life 6h), human freshness labels, crowd-only 0.55 cap, and 10-minute session anti-abuse check.
+- **Tested:** Passed 7 fixed-timestamp unit tests covering `Likely in stock`, `Likely out`, `Unconfirmed`, `No data`, 48h cutoff, time decay, crowd cap, and 10-min rate limit (`18 passed` total).
+- **Next:** Step A6 — implement geo search (`postgis` + `haversine` DistanceBackend), opening hours check (`Asia/Dhaka`), ranking, 2-pharmacy best split, and anonymous `search_events`.
