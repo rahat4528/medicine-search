@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-medicine}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medicine}
+      POSTGRES_DB: ${POSTGRES_DB:-medicine_search}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-medicine} -d ${POSTGRES_DB:-medicine_search}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://medicine:medicine@db:5432/medicine_search}
+      DEFAULT_CENTER_LAT: ${DEFAULT_CENTER_LAT:-23.7925}
+      DEFAULT_CENTER_LNG: ${DEFAULT_CENTER_LNG:-90.4143}
+      DEFAULT_RADIUS_M: ${DEFAULT_RADIUS_M:-3000}
+      TIMEZONE: ${TIMEZONE:-Asia/Dhaka}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      LLM_CLEANUP: ${LLM_CLEANUP:-false}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+        VITE_DEFAULT_CENTER_LAT: ${DEFAULT_CENTER_LAT:-23.7925}
+        VITE_DEFAULT_CENTER_LNG: ${DEFAULT_CENTER_LNG:-90.4143}
+        VITE_DEFAULT_RADIUS_M: ${DEFAULT_RADIUS_M:-3000}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:
