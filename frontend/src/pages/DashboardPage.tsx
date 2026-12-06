@@ -4,6 +4,7 @@ import { Check, Clock, FileSpreadsheet, KeyRound, LogOut, Search } from "lucide-
 import { useI18n } from "../i18n/I18nContext";
 import {
   getPharmacyDashboard,
+  respondHoldFromDashboard,
   updatePharmacyHours,
   updatePharmacyStock,
   uploadPharmacyBulkCsv,
@@ -277,6 +278,64 @@ export function DashboardPage() {
           ))}
         </ul>
       </section>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+          <h2 className="text-base font-bold text-slate-900">{t("dashboard.pendingHolds")}</h2>
+          {dashboard.pending_holds.length === 0 ? (
+            <p className="text-xs text-slate-500">{t("dashboard.nonePending")}</p>
+          ) : (
+            <ul className="space-y-2.5">
+              {dashboard.pending_holds.map((h) => (
+                <li key={h.id} className="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+                  <div className="text-sm font-bold text-slate-900">
+                    {h.patient_first_name} — {h.medicine_names.join(", ")}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void respondHoldFromDashboard(token, h.id, "accept").then(() =>
+                          loadDashboard(token, medQuery)
+                        )
+                      }
+                      className="min-h-[38px] flex-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white"
+                    >
+                      {t("sim.accept")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void respondHoldFromDashboard(token, h.id, "decline").then(() =>
+                          loadDashboard(token, medQuery)
+                        )
+                      }
+                      className="min-h-[38px] flex-1 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-700"
+                    >
+                      {t("sim.decline")}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+          <h2 className="text-base font-bold text-slate-900">{t("dashboard.pendingPings")}</h2>
+          {dashboard.pending_pings.length === 0 ? (
+            <p className="text-xs text-slate-500">{t("dashboard.nonePending")}</p>
+          ) : (
+            <ul className="space-y-2">
+              {dashboard.pending_pings.map((p) => (
+                <li key={p.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                  {p.medicine_names.join(", ")}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
       <div className="grid gap-6 md:grid-cols-2">
         <form

@@ -1,10 +1,13 @@
 import type {
   BulkCsvResponse,
+  HoldResponse,
   Medicine,
   PharmacyDashboard,
   PharmacyDetail,
   SearchFilters,
   SearchResponse,
+  SimInbox,
+  SimPharmacySummary,
   StockStatus,
 } from "./types";
 
@@ -140,5 +143,59 @@ export async function uploadPharmacyBulkCsv(
     throw new ApiError(body?.detail ?? `HTTP ${res.status}`, res.status);
   }
   return (await res.json()) as BulkCsvResponse;
+}
+
+export async function createHoldRequest(payload: {
+  pharmacy_id: number;
+  medicine_ids: number[];
+  patient_first_name: string;
+  patient_phone?: string;
+  session_id: string;
+}): Promise<HoldResponse> {
+  return requestJson<HoldResponse>("/api/holds", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getHoldRequest(holdId: number): Promise<HoldResponse> {
+  return requestJson<HoldResponse>(`/api/holds/${holdId}`);
+}
+
+export async function cancelHoldRequest(holdId: number, sessionId: string): Promise<HoldResponse> {
+  return requestJson<HoldResponse>(`/api/holds/${holdId}/cancel`, {
+    method: "POST",
+    body: JSON.stringify({ session_id: sessionId }),
+  });
+}
+
+export async function respondHoldFromDashboard(
+  token: string,
+  holdId: number,
+  decision: "accept" | "decline"
+): Promise<HoldResponse> {
+  return requestJson<HoldResponse>(`/api/pharmacy/holds/${holdId}/respond`, {
+    method: "POST",
+    headers: { "X-Pharmacy-Token": token },
+    body: JSON.stringify({ decision }),
+  });
+}
+
+export async function listSimPharmacies(): Promise<SimPharmacySummary[]> {
+  return requestJson<SimPharmacySummary[]>("/api/sim/pharmacies");
+}
+
+export async function getSimInbox(pharmacyId: number): Promise<SimInbox> {
+  return requestJson<SimInbox>(`/api/sim/inbox?pharmacy_id=${pharmacyId}`);
+}
+
+export async function simRespondHold(
+  holdId: number,
+  decision: "accept" | "decline"
+): Promise<HoldResponse> {
+  return requestJson<HoldResponse>(`/api/sim/holds/${holdId}/respond`, {
+    method: "POST",
+    body: JSON.stringify({ decision }),
+  });
 }
 

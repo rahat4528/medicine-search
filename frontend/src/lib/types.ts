@@ -194,3 +194,46 @@ export interface BulkCsvResponse {
   }>;
 }
 
+export type HoldStatus = "pending" | "accepted" | "declined" | "expired" | "cancelled";
+
+export interface HoldResponse {
+  id: number;
+  pharmacy_id: number;
+  pharmacy_name: string;
+  pharmacy_phone: string;
+  pharmacy_address: string;
+  pharmacy_lat: number;
+  pharmacy_lng: number;
+  medicine_ids: number[];
+  medicines: Array<{
+    id: number;
+    brand_name: string;
+    strength: string;
+    dosage_form: string;
+  }>;
+  patient_first_name: string;
+  has_phone: boolean;
+  status: HoldStatus;
+  notice: string;
+  created_at: string;
+  expires_at: string;
+  responded_at: string | null;
+}
+
+export interface SimPharmacySummary {
+  id: number;
+  name: string;
+  address: string;
+  is_24h: boolean;
+  pending_holds_count: number;
+  pending_pings_count: number;
+}
+
+export interface SimInbox {
+  pharmacy_id: number;
+  pharmacy_name: string;
+  pending_holds: DashboardHoldItem[];
+  recent_holds: DashboardHoldItem[];
+  pending_pings: DashboardPingItem[];
+}
+

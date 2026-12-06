@@ -140,5 +140,43 @@
     "pendingHolds": "Pending Hold Requests",
     "pendingPings": "Pending Availability Pings",
     "nonePending": "None pending right now."
+  },
+  "hold": {
+    "button": "Hold",
+    "modalTitle": "Request a Hold",
+    "honestNotice": "Request to hold. The pharmacy will confirm.",
+    "firstName": "Your first name",
+    "phoneOptional": "Phone number (optional, deleted 24h after close)",
+    "submit": "Send hold request",
+    "cancel": "Cancel",
+    "statusTitle": "Hold Request Status",
+    "pollingHint": "Checking live every 3 seconds...",
+    "cancelRequest": "Cancel Hold Request",
+    "medicinesLabel": "Requested medicines",
+    "expiresAt": "Expires at",
+    "statuses": {
+      "pending": "Waiting for pharmacy confirmation",
+      "accepted": "Hold Accepted — pharmacy confirmed",
+      "declined": "Declined by pharmacy",
+      "expired": "Hold Request Expired",
+      "cancelled": "Cancelled by you"
+    }
+  },
+  "sim": {
+    "title": "Pharmacy Chat Simulator (/sim)",
+    "subtitle": "Simulates the pharmacy owner's Telegram bot chat so the full flow works with zero external accounts.",
+    "selectPharmacy": "Acting as pharmacy:",
+    "pendingHolds": "Incoming Hold Requests",
+    "pendingPings": "Incoming Availability Pings",
+    "recentHolds": "Recent Hold Decisions",
+    "accept": "Accept Hold",
+    "decline": "Decline",
+    "yes": "Yes, in stock",
+    "no": "No, out",
+    "submitPing": "Send Reply",
+    "noPendingHolds": "No pending hold requests for this pharmacy.",
+    "noPendingPings": "No pending availability pings for this pharmacy.",
+    "patient": "Patient",
+    "refresh": "Refresh"
   }
 }

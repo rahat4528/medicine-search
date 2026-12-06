@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  BookmarkCheck,
   Clock,
   Info,
   List,
@@ -12,6 +13,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { HoldModal } from "../components/HoldModal";
 import { PharmacyMap } from "../components/PharmacyMap";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/I18nContext";
@@ -28,6 +30,12 @@ export function ResultsPage() {
   const [data, setData] = useState<SearchResponse | null>(lastSearch);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [holdTarget, setHoldTarget] = useState<{
+    pharmacyId: number;
+    pharmacyName: string;
+    medicineIds: number[];
+    medicineNames: string[];
+  } | null>(null);
 
   const runSearch = useCallback(async () => {
     if (medicines.length === 0) return;
@@ -276,7 +284,7 @@ export function ResultsPage() {
                   ))}
                 </ul>
 
-                <div className="grid grid-cols-3 gap-2 pt-1">
+                <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
                   <a
                     href={`tel:${pharm.phone}`}
                     className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
@@ -293,6 +301,21 @@ export function ResultsPage() {
                     <Navigation className="h-4 w-4 text-brand-700" />
                     {t("results.directions")}
                   </a>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHoldTarget({
+                        pharmacyId: pharm.pharmacy_id,
+                        pharmacyName: pharm.name,
+                        medicineIds: pharm.medicines.map((m) => m.medicine_id),
+                        medicineNames: pharm.medicines.map((m) => `${m.brand_name} ${m.strength}`),
+                      })
+                    }
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-brand-600 bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-100"
+                  >
+                    <BookmarkCheck className="h-4 w-4" />
+                    {t("hold.button")}
+                  </button>
                   <Link
                     to={`/pharmacy/${pharm.pharmacy_id}`}
                     className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-800"
@@ -305,6 +328,20 @@ export function ResultsPage() {
             );
           })}
         </ul>
+      )}
+
+      {holdTarget && (
+        <HoldModal
+          pharmacyId={holdTarget.pharmacyId}
+          pharmacyName={holdTarget.pharmacyName}
+          medicineIds={holdTarget.medicineIds}
+          medicineNames={holdTarget.medicineNames}
+          onClose={() => setHoldTarget(null)}
+          onCreated={(holdId) => {
+            setHoldTarget(null);
+            navigate(`/holds/${holdId}`);
+          }}
+        />
       )}
     </div>
   );

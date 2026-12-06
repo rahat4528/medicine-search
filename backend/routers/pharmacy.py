@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.limiter import limiter
 from models import Pharmacy
+from schemas.hold import HoldOut, HoldRespondRequest
 from schemas.pharmacy import (
     BulkCsvResponse,
     PharmacyDashboardOut,
@@ -21,6 +22,7 @@ from schemas.pharmacy import (
     UpdateStockRequest,
     UpdateStockResponse,
 )
+from services.hold_service import respond_to_hold
 from services.pharmacy_service import (
     authenticate_pharmacy_token,
     get_pharmacy_dashboard,
@@ -109,3 +111,16 @@ async def bulk_csv(
     if len(raw) > MAX_CSV_BYTES:
         raise HTTPException(status_code=413, detail="CSV file exceeds 2 MB limit")
     return process_bulk_csv(db, pharmacy, csv_bytes=raw, apply=apply)
+
+
+@router.post("/holds/{hold_id}/respond", response_model=HoldOut)
+@limiter.limit("60/minute")
+def pharmacy_respond_hold(
+    request: Request,
+    hold_id: int,
+    payload: HoldRespondRequest,
+    pharmacy: Pharmacy = Depends(require_pharmacy),
+    db: Session = Depends(get_db),
+) -> HoldOut:
+    del request
+    return respond_to_hold(db, hold_id, decision=payload.decision, pharmacy_id=pharmacy.id)

@@ -1,6 +1,8 @@
+import asyncio
 import logging
 import time
 import uuid
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,14 +11,47 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from app.config import get_settings
+from app.database import get_session_factory
 from app.limiter import limiter
 from app.logging_config import configure_logging
 from routers.health import router as health_router
+from routers.holds import router as holds_router
 from routers.medicines import router as medicines_router
 from routers.pharmacy import router as pharmacy_router
 from routers.search import router as search_router
+from routers.sim import router as sim_router
+from services.hold_service import run_hold_maintenance
 
 logger = logging.getLogger("medicine_search.api")
+
+
+async def _hold_maintenance_loop(stop_event: asyncio.Event) -> None:
+    session_factory = get_session_factory()
+    while not stop_event.is_set():
+        try:
+            with session_factory() as db:
+                run_hold_maintenance(db)
+        except Exception:
+            logger.exception("hold_maintenance_error")
+        try:
+            await asyncio.wait_for(stop_event.wait(), timeout=60.0)
+        except asyncio.TimeoutError:
+            continue
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    stop_event = asyncio.Event()
+    task = asyncio.create_task(_hold_maintenance_loop(stop_event))
+    try:
+        yield
+    finally:
+        stop_event.set()
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
 
 
 def create_app() -> FastAPI:
@@ -27,6 +62,7 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         description="Know before you go. Find which nearby pharmacy actually has your medicine in stock.",
         version="0.2.0",
+        lifespan=lifespan,
     )
 
     app.state.limiter = limiter
@@ -70,6 +106,8 @@ def create_app() -> FastAPI:
     app.include_router(medicines_router)
     app.include_router(search_router)
     app.include_router(pharmacy_router)
+    app.include_router(holds_router)
+    app.include_router(sim_router)
     return app
 
 

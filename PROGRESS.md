@@ -39,3 +39,8 @@
 - **Done:** Implemented magic-link SHA-256 + `hmac.compare_digest` auth (`GET /api/pharmacy/me`), 1-tap `POST /api/pharmacy/stock`, `PUT /api/pharmacy/hours`, `POST /api/pharmacy/stock/bulk-csv` (preview + apply, max 5,000 rows), source-level confidence refresh, and `/dashboard` UI.
 - **Tested:** Passed `test_pharmacy_dashboard.py` (auth failures, immediate search refresh on toggle, hours, CSV preview/apply, >5,000 row limit), `tsc`, `vitest`, `vite build`, and `ruff check .` (`27` backend + `1` frontend tests passed).
 - **Next:** Step B2 — implement Hold Request state machine, 24h phone cleanup/expiry background task, and `/sim` Pharmacy Simulator.
+
+## Step B2 — Hold Flow and Pharmacy Simulator
+- **Done:** Built Hold Request state machine (`POST /api/holds`, `GET /api/holds/{id}`, `POST /api/holds/{id}/cancel`, `/api/pharmacy/holds/{id}/respond`), 30-min expiry + 24h `patient_phone` purge background loop, `/api/sim/*` endpoints, `HoldModal`, `HoldStatusPage` (3s live polling), and `/sim` Pharmacy Simulator.
+- **Tested:** Passed `test_holds.py` (create -> accept in `/sim` -> poll, cancel auth/conflict, expiry + 24h phone cleanup), `vitest`, `tsc`, `vite build`, and `ruff check .` (`30` backend + `1` frontend tests passed).
+- **Next:** Step B3 — implement "Verify now" live ping (3 top stale/unconfirmed pharmacies, 15-min cooldown), `/sim` + dashboard + optional Telegram bot webhook replies, and live results re-ranking.
