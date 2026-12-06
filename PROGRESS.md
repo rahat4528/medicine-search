@@ -59,3 +59,8 @@
 - **Done:** Built `POST /api/reports/crowd` with 10-min per-session anti-abuse + crowd-only confidence cap (`0.55`), added "Found it" / "Not there" + Hold actions on `PharmacyDetailPage`.
 - **Tested:** Passed `test_crowd_reports.py` (capped confidence, 10-min 429 cooldown, opposing report drop), `vitest`, `tsc`, `vite build`, and `ruff check .` (`37` backend + `1` frontend tests passed).
 - **Next:** Phase C Step C1 — implement Pharmacy Join onboarding, Admin approval flow (`ADMIN_TOKEN`), and Reliable badge (`>=80%` agreement over `>=10` points).
+
+## Steps C1–C4 — Trust, Demand Insights, PWA Offline, Security Hardening
+- **Done:** Built public `POST /api/pharmacies/join` + `/join` map-pin form, `ADMIN_TOKEN` `/api/admin/pharmacies` approve/reject + `/admin`, `GET /api/admin/insights` + `/admin/insights`, `/privacy` page, `public/sw.js` offline app-shell caching + cached last search, and tightened security headers + `Cache-Control: no-store` on sensitive endpoints.
+- **Tested:** Passed `test_admin_and_join.py`, `test_security.py` (headers, zero phone logging, rate limit 429 enforcement), `vitest`, `tsc`, `vite build`, `ruff check .` (`43` backend tests passed, `89%` service coverage).
+- **Next:** Phase D Step D1 — expand frontend component tests (Hold flow, Verify now, Confirm list, EN/BN across pages), add scripted E2E happy-path verification, and perform a full hackathon-judge review & polish pass.

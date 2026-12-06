@@ -15,6 +15,7 @@ from app.config import get_settings
 from app.database import get_session_factory
 from app.limiter import limiter
 from app.logging_config import configure_logging
+from routers.admin import router as admin_router
 from routers.bot import router as bot_router
 from routers.health import router as health_router
 from routers.holds import router as holds_router
@@ -94,6 +95,9 @@ def create_app() -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "camera=(self), geolocation=(self)"
+        if request.url.path.startswith(("/api/prescription", "/api/holds", "/api/admin")):
+            response.headers["Cache-Control"] = "no-store"
 
         logger.info(
             "http_request",
@@ -118,6 +122,7 @@ def create_app() -> FastAPI:
     app.include_router(ocr_router)
     app.include_router(sim_router)
     app.include_router(bot_router)
+    app.include_router(admin_router)
     return app
 
 

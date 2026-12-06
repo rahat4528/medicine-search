@@ -191,5 +191,53 @@
     "noPendingPings": "No pending availability pings for this pharmacy.",
     "patient": "Patient",
     "refresh": "Refresh"
+  },
+  "join": {
+    "title": "Join as a Pharmacy",
+    "subtitle": "Register your pharmacy to receive verified stock requests and hold notifications.",
+    "name": "Pharmacy Name",
+    "address": "Full Address",
+    "phone": "Phone Number",
+    "license": "DGDA License Number (optional)",
+    "is24h": "Open 24 hours",
+    "pinHint": "Tap the map to adjust your pharmacy pin:",
+    "submit": "Submit Application",
+    "submitted": "Application submitted! Pending admin approval."
+  },
+  "admin": {
+    "title": "Admin Review & Approvals",
+    "insightsNav": "Demand Insights",
+    "tokenLabel": "Admin Token",
+    "load": "Load Queue",
+    "approve": "Approve & Issue Magic Link",
+    "reject": "Reject",
+    "approvedLink": "Magic dashboard link (copy & share with owner):",
+    "noPending": "No pending pharmacy applications."
+  },
+  "insights": {
+    "title": "Anonymous Demand & Shortage Insights",
+    "subtitle": "Most-searched medicines that were unavailable in the last 7 days, grouped by ~1 km area cell. Zero personal data.",
+    "totalEvents": "Total search events (7d): {count}",
+    "unavailableCol": "Unavailable",
+    "totalCol": "Total Searches",
+    "areaCol": "~1 km Area Cell",
+    "medicineCol": "Medicine",
+    "empty": "No shortage events recorded in the selected window yet."
+  },
+  "privacy": {
+    "title": "Privacy & Honesty Promise",
+    "subtitle": "Oushudh Khoj is built for emergency medicine access with minimal data.",
+    "storedTitle": "What IS stored",
+    "storedItems": [
+      "An anonymous random session ID in your browser to prevent duplicate crowd votes.",
+      "Hold requests you explicitly submit (first name, optional phone deleted 24 hours after close).",
+      "Anonymous search counts rounded to a ~1 km grid cell (no exact GPS, no session ID) to spot medicine shortages."
+    ],
+    "notStoredTitle": "What is NEVER stored",
+    "notStoredItems": [
+      "Prescription photos — processed strictly in memory and discarded immediately.",
+      "Extracted prescription text — never written to disk, database, or logs.",
+      "Patient accounts, passwords, or exact location history."
+    ]
   }
 }

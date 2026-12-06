@@ -267,3 +267,39 @@ export interface PrescriptionScanResponse {
   message: string | null;
 }
 
+export interface AdminPharmacy {
+  id: number;
+  name: string;
+  address: string;
+  phone: string;
+  lat: number;
+  lng: number;
+  license_number: string | null;
+  is_24h: boolean;
+  is_verified: boolean;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+}
+
+export interface AdminApproveResponse {
+  pharmacy_id: number;
+  status: string;
+  is_verified: boolean;
+  dashboard_token: string;
+  dashboard_url: string;
+}
+
+export interface DemandInsightsResponse {
+  days: number;
+  total_events: number;
+  items: Array<{
+    medicine_id: number;
+    brand_name: string;
+    generic_name: string;
+    strength: string;
+    area_cell: string;
+    unavailable_count: number;
+    total_searches: number;
+  }>;
+}
+

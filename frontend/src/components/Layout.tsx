@@ -27,6 +27,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { to: "/results", label: t("nav.results") },
     { to: "/dashboard", label: t("nav.dashboard") },
     { to: "/sim", label: t("nav.simulator") },
+    { to: "/join", label: t("nav.join") },
+    { to: "/privacy", label: t("nav.privacy") },
   ];
 
   return (

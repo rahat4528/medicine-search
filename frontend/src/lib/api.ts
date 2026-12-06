@@ -1,5 +1,8 @@
 import type {
+  AdminApproveResponse,
+  AdminPharmacy,
   BulkCsvResponse,
+  DemandInsightsResponse,
   HoldResponse,
   Medicine,
   PharmacyDashboard,
@@ -263,6 +266,60 @@ export async function submitCrowdReport(payload: {
   return requestJson("/api/reports/crowd", {
     method: "POST",
     body: JSON.stringify(payload),
+  });
+}
+
+export async function joinPharmacy(payload: {
+  name: string;
+  address: string;
+  phone: string;
+  lat: number;
+  lng: number;
+  license_number?: string;
+  is_24h: boolean;
+}): Promise<{ pharmacy_id: number; name: string; status: string; message: string }> {
+  return requestJson("/api/pharmacies/join", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminListPharmacies(
+  adminToken: string,
+  status?: string
+): Promise<AdminPharmacy[]> {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+  return requestJson<AdminPharmacy[]>(`/api/admin/pharmacies${qs}`, {
+    headers: { "X-Admin-Token": adminToken },
+  });
+}
+
+export async function adminApprovePharmacy(
+  adminToken: string,
+  pharmacyId: number
+): Promise<AdminApproveResponse> {
+  return requestJson<AdminApproveResponse>(`/api/admin/pharmacies/${pharmacyId}/approve`, {
+    method: "POST",
+    headers: { "X-Admin-Token": adminToken },
+  });
+}
+
+export async function adminRejectPharmacy(
+  adminToken: string,
+  pharmacyId: number
+): Promise<AdminPharmacy> {
+  return requestJson<AdminPharmacy>(`/api/admin/pharmacies/${pharmacyId}/reject`, {
+    method: "POST",
+    headers: { "X-Admin-Token": adminToken },
+  });
+}
+
+export async function adminGetInsights(
+  adminToken: string,
+  days = 7
+): Promise<DemandInsightsResponse> {
+  return requestJson<DemandInsightsResponse>(`/api/admin/insights?days=${days}`, {
+    headers: { "X-Admin-Token": adminToken },
   });
 }
 
