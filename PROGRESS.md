@@ -14,3 +14,8 @@
 - **Done:** Created `seed/medicines.csv` (84 sample BD medicines), `seed/pharmacies.csv` (20 Dhaka pharmacies), idempotent `seed_data.py` with `--demo-reset` scripted 3-medicine scenario, `import_medicines.py`, and `make_sample_prescription.py`.
 - **Tested:** Generated `sample_prescription.png`, passed `test_seed.py` (idempotency, demo-reset cleanup, custom CSV import) and `ruff check .` (`7 passed`).
 - **Next:** Step A4 — implement medicine autocomplete, normalization (`normalize`), and same-generic/strength/form `alternatives`.
+
+## Step A4 — Medicine Search and Normalization
+- **Done:** Implemented `GET /api/medicines/suggest?q=`, `POST /api/medicines/normalize`, `GET /api/medicines/{id}/alternatives`, Bangla transliteration, strength/form token parsing, and exact generic+strength+form matching.
+- **Tested:** Passed `test_medicines.py` (prefix, generic, Bangla, typo+0.5g+form normalization, exact alternatives, top-10 cap) and `ruff check .` (`11 passed`).
+- **Next:** Step A5 — build the Stock Confidence Engine with time decay, source weights, human freshness labels, and crowd anti-abuse.
