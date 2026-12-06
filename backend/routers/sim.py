@@ -17,8 +17,9 @@ from models import (
     PingStatus,
 )
 from schemas.hold import HoldOut, HoldRespondRequest
-from schemas.pharmacy import DashboardHoldItem, DashboardPingItem
+from schemas.pharmacy import DashboardHoldItem, DashboardPingItem, PingAnswerRequest
 from services.hold_service import respond_to_hold, run_hold_maintenance
+from services.ping_service import PingStatusItem, answer_ping
 
 router = APIRouter(prefix="/api/sim", tags=["simulator"])
 
@@ -156,3 +157,15 @@ def sim_respond_hold(
 ) -> HoldOut:
     del request
     return respond_to_hold(db, hold_id, decision=payload.decision)
+
+
+@router.post("/pings/{ping_id}/answer", response_model=PingStatusItem)
+@limiter.limit("60/minute")
+def sim_answer_ping(
+    request: Request,
+    ping_id: int,
+    payload: PingAnswerRequest,
+    db: Session = Depends(get_db),
+) -> PingStatusItem:
+    del request
+    return answer_ping(db, ping_id, payload.items)

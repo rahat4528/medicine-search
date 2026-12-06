@@ -78,7 +78,11 @@
     "loading": "Checking nearby pharmacy freshness...",
     "distanceMeters": "{m} m",
     "distanceKm": "{km} km",
-    "sourcesPrefix": "Sources:"
+    "sourcesPrefix": "Sources:",
+    "verifyNow": "Verify now",
+    "verifyNowHint": "Ping top {count} pharmacies with older or unconfirmed data for live confirmation.",
+    "waitingReply": "Waiting for pharmacy reply...",
+    "replyReceived": "Live reply received and results updated!"
   },
   "status": {
     "likely_in_stock": "Likely in stock",

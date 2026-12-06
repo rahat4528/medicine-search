@@ -4,11 +4,13 @@ import type {
   Medicine,
   PharmacyDashboard,
   PharmacyDetail,
+  PingStatusBatchResponse,
   SearchFilters,
   SearchResponse,
   SimInbox,
   SimPharmacySummary,
   StockStatus,
+  VerifyNowResponse,
 } from "./types";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
@@ -196,6 +198,44 @@ export async function simRespondHold(
   return requestJson<HoldResponse>(`/api/sim/holds/${holdId}/respond`, {
     method: "POST",
     body: JSON.stringify({ decision }),
+  });
+}
+
+export async function verifyNowPings(
+  pharmacyIds: number[],
+  medicineIds: number[]
+): Promise<VerifyNowResponse> {
+  return requestJson<VerifyNowResponse>("/api/pings/verify", {
+    method: "POST",
+    body: JSON.stringify({ pharmacy_ids: pharmacyIds, medicine_ids: medicineIds }),
+  });
+}
+
+export async function getPingStatuses(pingIds: number[]): Promise<PingStatusBatchResponse> {
+  return requestJson<PingStatusBatchResponse>(
+    `/api/pings/status?ping_ids=${pingIds.join(",")}`
+  );
+}
+
+export async function simAnswerPing(
+  pingId: number,
+  items: Array<{ medicine_id: number; available: boolean }>
+): Promise<void> {
+  await requestJson(`/api/sim/pings/${pingId}/answer`, {
+    method: "POST",
+    body: JSON.stringify({ items }),
+  });
+}
+
+export async function pharmacyAnswerPing(
+  token: string,
+  pingId: number,
+  items: Array<{ medicine_id: number; available: boolean }>
+): Promise<void> {
+  await requestJson(`/api/pharmacy/pings/${pingId}/answer`, {
+    method: "POST",
+    headers: { "X-Pharmacy-Token": token },
+    body: JSON.stringify({ items }),
   });
 }
 

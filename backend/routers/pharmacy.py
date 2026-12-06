@@ -18,6 +18,7 @@ from schemas.hold import HoldOut, HoldRespondRequest
 from schemas.pharmacy import (
     BulkCsvResponse,
     PharmacyDashboardOut,
+    PingAnswerRequest,
     UpdateHoursRequest,
     UpdateStockRequest,
     UpdateStockResponse,
@@ -30,6 +31,7 @@ from services.pharmacy_service import (
     update_pharmacy_hours,
     update_pharmacy_stock,
 )
+from services.ping_service import PingStatusItem, answer_ping
 
 router = APIRouter(prefix="/api/pharmacy", tags=["pharmacy-dashboard"])
 
@@ -124,3 +126,16 @@ def pharmacy_respond_hold(
 ) -> HoldOut:
     del request
     return respond_to_hold(db, hold_id, decision=payload.decision, pharmacy_id=pharmacy.id)
+
+
+@router.post("/pings/{ping_id}/answer", response_model=PingStatusItem)
+@limiter.limit("60/minute")
+def pharmacy_answer_ping(
+    request: Request,
+    ping_id: int,
+    payload: PingAnswerRequest,
+    pharmacy: Pharmacy = Depends(require_pharmacy),
+    db: Session = Depends(get_db),
+) -> PingStatusItem:
+    del request
+    return answer_ping(db, ping_id, payload.items, pharmacy_id=pharmacy.id)

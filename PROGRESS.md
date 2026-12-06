@@ -44,3 +44,8 @@
 - **Done:** Built Hold Request state machine (`POST /api/holds`, `GET /api/holds/{id}`, `POST /api/holds/{id}/cancel`, `/api/pharmacy/holds/{id}/respond`), 30-min expiry + 24h `patient_phone` purge background loop, `/api/sim/*` endpoints, `HoldModal`, `HoldStatusPage` (3s live polling), and `/sim` Pharmacy Simulator.
 - **Tested:** Passed `test_holds.py` (create -> accept in `/sim` -> poll, cancel auth/conflict, expiry + 24h phone cleanup), `vitest`, `tsc`, `vite build`, and `ruff check .` (`30` backend + `1` frontend tests passed).
 - **Next:** Step B3 — implement "Verify now" live ping (3 top stale/unconfirmed pharmacies, 15-min cooldown), `/sim` + dashboard + optional Telegram bot webhook replies, and live results re-ranking.
+
+## Step B3 — "Verify Now" Live Ping & Telegram Bot
+- **Done:** Built `POST /api/pings/verify` (max 3 pharmacies, 15-min cooldown), `GET /api/pings/status`, `POST /api/sim/pings/{id}/answer`, `POST /api/pharmacy/pings/{id}/answer`, optional Telegram bot webhook (`POST /api/bot/webhook` with `/start` deep-link + inline callbacks), and live 3s polling + auto re-rank in `ResultsPage` + Yes/No UI in `/sim` and `/dashboard`.
+- **Tested:** Passed `test_pings_and_bot.py` (cooldown, `/sim` reply -> search rank update, Telegram webhook linking + callback), `vitest`, `tsc`, `vite build`, and `ruff check .` (`32` backend + `1` frontend tests passed).
+- **Next:** Step B4 — implement in-memory Prescription OCR scan pipeline (`POST /api/prescription/scan`) with Pillow preprocessing, Tesseract `eng+ben`, optional LLM cleanup flag, privacy guarantee, and Home upload UI.

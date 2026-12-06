@@ -9,6 +9,7 @@ import {
   MapPin,
   Navigation,
   Phone,
+  Radio,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -17,7 +18,7 @@ import { HoldModal } from "../components/HoldModal";
 import { PharmacyMap } from "../components/PharmacyMap";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/I18nContext";
-import { searchPharmacies } from "../lib/api";
+import { getPingStatuses, searchPharmacies, verifyNowPings } from "../lib/api";
 import { useSearchState } from "../lib/SearchContext";
 import type { SearchResponse } from "../lib/types";
 
@@ -36,6 +37,10 @@ export function ResultsPage() {
     medicineIds: number[];
     medicineNames: string[];
   } | null>(null);
+  const [activePingIds, setActivePingIds] = useState<number[]>([]);
+  const [waitingPharmacyIds, setWaitingPharmacyIds] = useState<number[]>([]);
+  const [verifyNotice, setVerifyNotice] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   const runSearch = useCallback(async () => {
     if (medicines.length === 0) return;
@@ -60,6 +65,66 @@ export function ResultsPage() {
       void runSearch();
     }
   }, [runSearch, medicines.length]);
+
+  useEffect(() => {
+    if (activePingIds.length === 0) return;
+    let cancelled = false;
+    const startedAt = Date.now();
+
+    const timer = window.setInterval(async () => {
+      if (Date.now() - startedAt > 120_000) {
+        window.clearInterval(timer);
+        setActivePingIds([]);
+        setWaitingPharmacyIds([]);
+        return;
+      }
+      try {
+        const batch = await getPingStatuses(activePingIds);
+        if (cancelled) return;
+        const stillWaiting = batch.pings
+          .filter((p) => p.status === "pending")
+          .map((p) => p.pharmacy_id);
+        const anyAnswered = batch.pings.some((p) => p.status === "answered");
+        if (anyAnswered) {
+          await runSearch();
+          setVerifyNotice(t("results.replyReceived"));
+        }
+        if (stillWaiting.length === 0 || batch.all_answered) {
+          setActivePingIds([]);
+          setWaitingPharmacyIds([]);
+        } else {
+          setWaitingPharmacyIds(stillWaiting);
+        }
+      } catch {
+        // retry on next 3s tick
+      }
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [activePingIds, runSearch, t]);
+
+  const staleTargets = (data?.results ?? [])
+    .filter((p) => p.open_now && (p.has_stale_items || !p.covers_all))
+    .slice(0, 3);
+
+  const handleVerifyNow = async () => {
+    if (staleTargets.length === 0 || medicines.length === 0) return;
+    setVerifying(true);
+    setVerifyNotice(null);
+    try {
+      const resp = await verifyNowPings(
+        staleTargets.map((p) => p.pharmacy_id),
+        medicines.map((m) => m.id)
+      );
+      setActivePingIds(resp.ping_ids);
+      setWaitingPharmacyIds(resp.pinged_pharmacy_ids);
+    } finally {
+      setVerifying(false);
+    }
+  };
 
   const formatDist = (meters: number) => {
     if (meters < 1000) {
@@ -145,6 +210,29 @@ export function ResultsPage() {
             <RefreshCw className="h-4 w-4" />
             {t("results.retry")}
           </button>
+        </div>
+      )}
+
+      {!loading && data && staleTargets.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <div className="text-xs font-medium text-amber-950 sm:text-sm">
+            {t("results.verifyNowHint", { count: staleTargets.length })}
+          </div>
+          <button
+            type="button"
+            disabled={verifying || waitingPharmacyIds.length > 0}
+            onClick={() => void handleVerifyNow()}
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700 disabled:opacity-60"
+          >
+            <Radio className="h-4 w-4" />
+            {waitingPharmacyIds.length > 0 ? t("results.waitingReply") : t("results.verifyNow")}
+          </button>
+        </div>
+      )}
+
+      {verifyNotice && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900">
+          {verifyNotice}
         </div>
       )}
 
@@ -243,6 +331,12 @@ export function ResultsPage() {
                     </span>
                   </div>
                 </div>
+
+                {waitingPharmacyIds.includes(pharm.pharmacy_id) && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+                    {t("results.waitingReply")}
+                  </div>
+                )}
 
                 <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50 px-3">
                   {pharm.medicines.map((m) => (

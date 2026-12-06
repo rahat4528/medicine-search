@@ -237,3 +237,20 @@ export interface SimInbox {
   pending_pings: DashboardPingItem[];
 }
 
+export interface VerifyNowResponse {
+  ping_ids: number[];
+  pinged_pharmacy_ids: number[];
+  skipped_cooldown_ids: number[];
+}
+
+export interface PingStatusBatchResponse {
+  pings: Array<{
+    id: number;
+    pharmacy_id: number;
+    status: "pending" | "answered" | "expired";
+    created_at: string;
+    answered_at: string | null;
+  }>;
+  all_answered: boolean;
+}
+

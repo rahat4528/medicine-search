@@ -4,6 +4,7 @@ import { Check, Clock, FileSpreadsheet, KeyRound, LogOut, Search } from "lucide-
 import { useI18n } from "../i18n/I18nContext";
 import {
   getPharmacyDashboard,
+  pharmacyAnswerPing,
   respondHoldFromDashboard,
   updatePharmacyHours,
   updatePharmacyStock,
@@ -328,8 +329,38 @@ export function DashboardPage() {
           ) : (
             <ul className="space-y-2">
               {dashboard.pending_pings.map((p) => (
-                <li key={p.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-                  {p.medicine_names.join(", ")}
+                <li key={p.id} className="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-2">
+                  <div className="text-xs font-semibold text-slate-800">
+                    {p.medicine_names.join(", ")}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void pharmacyAnswerPing(
+                          token,
+                          p.id,
+                          p.medicine_ids.map((mid) => ({ medicine_id: mid, available: true }))
+                        ).then(() => loadDashboard(token, medQuery))
+                      }
+                      className="min-h-[36px] flex-1 rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white"
+                    >
+                      {t("sim.yes")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void pharmacyAnswerPing(
+                          token,
+                          p.id,
+                          p.medicine_ids.map((mid) => ({ medicine_id: mid, available: false }))
+                        ).then(() => loadDashboard(token, medQuery))
+                      }
+                      className="min-h-[36px] flex-1 rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-bold text-rose-700"
+                    >
+                      {t("sim.no")}
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -78,7 +78,11 @@
     "loading": "কাছের ফার্মেসির তথ্য যাচাই করা হচ্ছে...",
     "distanceMeters": "{m} মি",
     "distanceKm": "{km} কিমি",
-    "sourcesPrefix": "তথ্যের উৎস:"
+    "sourcesPrefix": "তথ্যের উৎস:",
+    "verifyNow": "এখনই যাচাই করুন",
+    "verifyNowHint": "পুরোনো বা অনিশ্চিত তথ্য থাকা শীর্ষ {count}টি ফার্মেসিতে লাইভ পিং পাঠান।",
+    "waitingReply": "ফার্মেসির উত্তরের জন্য অপেক্ষা করা হচ্ছে...",
+    "replyReceived": "লাইভ উত্তর পাওয়া গেছে এবং ফলাফল আপডেট হয়েছে!"
   },
   "status": {
     "likely_in_stock": "সম্ভবত আছে",

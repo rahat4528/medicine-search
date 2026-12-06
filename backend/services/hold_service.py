@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from bot.telegram_bot import send_hold_to_telegram
 from models import HoldRequest, HoldStatus, Medicine, Pharmacy, PharmacyStatus
 from schemas.hold import HoldCreateRequest, HoldMedicineSummary, HoldOut
 
@@ -86,6 +87,7 @@ def create_hold(
     db.add(hold)
     db.commit()
     db.refresh(hold)
+    send_hold_to_telegram(pharm, hold.id, hold.patient_first_name, meds)
     return _to_hold_out(db, hold)
 
 

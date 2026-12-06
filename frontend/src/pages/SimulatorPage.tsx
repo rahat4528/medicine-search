@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, MessageSquare, RefreshCw, XCircle } from "lucide-react";
+import { CheckCircle2, MessageSquare, RefreshCw, Send, XCircle } from "lucide-react";
 import { useI18n } from "../i18n/I18nContext";
-import { getSimInbox, listSimPharmacies, simRespondHold } from "../lib/api";
+import {
+  getSimInbox,
+  listSimPharmacies,
+  simAnswerPing,
+  simRespondHold,
+} from "../lib/api";
 import type { SimInbox, SimPharmacySummary } from "../lib/types";
 
 export function SimulatorPage() {
@@ -10,6 +15,7 @@ export function SimulatorPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [inbox, setInbox] = useState<SimInbox | null>(null);
   const [loading, setLoading] = useState(false);
+  const [pingChoices, setPingChoices] = useState<Record<string, boolean>>({});
 
   const loadPharmacies = useCallback(async () => {
     const list = await listSimPharmacies();
@@ -47,6 +53,29 @@ export function SimulatorPage() {
 
   const handleHoldDecision = async (holdId: number, decision: "accept" | "decline") => {
     await simRespondHold(holdId, decision);
+    if (selectedId) {
+      await loadInbox(selectedId);
+      await loadPharmacies();
+    }
+  };
+
+  const getPingChoice = (pingId: number, medId: number): boolean => {
+    const key = `${pingId}:${medId}`;
+    return pingChoices[key] ?? true;
+  };
+
+  const setPingChoice = (pingId: number, medId: number, available: boolean) => {
+    setPingChoices((prev) => ({ ...prev, [`${pingId}:${medId}`]: available }));
+  };
+
+  const handleAnswerPing = async (pingId: number, medIds: number[]) => {
+    await simAnswerPing(
+      pingId,
+      medIds.map((mid) => ({
+        medicine_id: mid,
+        available: getPingChoice(pingId, mid),
+      }))
+    );
     if (selectedId) {
       await loadInbox(selectedId);
       await loadPharmacies();
@@ -159,8 +188,54 @@ export function SimulatorPage() {
             ) : (
               <ul className="space-y-3">
                 {inbox.pending_pings.map((p) => (
-                  <li key={p.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-                    {p.medicine_names.join(", ")}
+                  <li
+                    key={p.id}
+                    className="rounded-xl border border-sky-200 bg-sky-50/60 p-3.5 space-y-2.5"
+                  >
+                    <ul className="space-y-2">
+                      {p.medicine_ids.map((mid, idx) => {
+                        const available = getPingChoice(p.id, mid);
+                        return (
+                          <li key={mid} className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-semibold text-slate-900">
+                              {p.medicine_names[idx] ?? `#${mid}`}
+                            </span>
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setPingChoice(p.id, mid, true)}
+                                className={`rounded-lg border px-2.5 py-1 font-bold ${
+                                  available
+                                    ? "border-emerald-700 bg-emerald-700 text-white"
+                                    : "border-slate-300 bg-white text-slate-700"
+                                }`}
+                              >
+                                {t("sim.yes")}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPingChoice(p.id, mid, false)}
+                                className={`rounded-lg border px-2.5 py-1 font-bold ${
+                                  !available
+                                    ? "border-rose-700 bg-rose-700 text-white"
+                                    : "border-slate-300 bg-white text-slate-700"
+                                }`}
+                              >
+                                {t("sim.no")}
+                              </button>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => void handleAnswerPing(p.id, p.medicine_ids)}
+                      className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-sky-700 px-3 py-2 text-xs font-bold text-white hover:bg-sky-800"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      {t("sim.submitPing")}
+                    </button>
                   </li>
                 ))}
               </ul>
