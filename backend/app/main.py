@@ -13,6 +13,7 @@ from app.limiter import limiter
 from app.logging_config import configure_logging
 from routers.health import router as health_router
 from routers.medicines import router as medicines_router
+from routers.search import router as search_router
 
 logger = logging.getLogger("medicine_search.api")
 
@@ -66,6 +67,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(medicines_router)
+    app.include_router(search_router)
     return app
 
 

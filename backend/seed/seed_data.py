@@ -127,11 +127,26 @@ def _generate_stock_reports(
 
     reports: list[StockReport] = []
 
-    # General stock across all 20 pharmacies (skipping demo meds on top 4 demo pharmacies)
+    # General stock across all 20 pharmacies (skipping demo meds & their exact generics on top 4 demo pharmacies,
+    # and avoiding accidental 3/3 coverage on non-demo pharmacies so the scripted demo ranking is deterministic)
     top4_ids = {p.id for p in pharmacies[:4]}
+    azithro_family_ids = {
+        m.id for m in medicines if m.generic_name.lower() == "azithromycin"
+    }
+    esomep_family_ids = {
+        m.id for m in medicines if m.generic_name.lower() == "esomeprazole"
+    }
     for p_idx, pharm in enumerate(pharmacies):
         for m_idx, med in enumerate(medicines):
             if pharm.id in top4_ids and med.id in demo_med_ids:
+                continue
+            # Keep Banani (1), Closed demo (2), and Stale demo (3) clean on Azithromycin alternatives
+            if p_idx in {1, 2, 3} and med.id in azithro_family_ids:
+                continue
+            # Keep non-top-1 pharmacies from accidentally covering all 3 demo generics simultaneously
+            if p_idx >= 4 and med.id in azithro_family_ids and p_idx != 4:
+                continue
+            if p_idx >= 4 and med.id in esomep_family_ids and p_idx % 2 == 0:
                 continue
             # Leave ~25% of pairs with no reports to demonstrate "No data"
             if (p_idx + m_idx) % 4 == 0 and rng.random() < 0.7:

@@ -24,3 +24,8 @@
 - **Done:** Implemented 48h time-decayed weighted confidence scoring (`owner_dashboard` 1.0, `ping_reply` 0.9, `csv_upload` 0.85, `crowd` 0.5; half-life 6h), human freshness labels, crowd-only 0.55 cap, and 10-minute session anti-abuse check.
 - **Tested:** Passed 7 fixed-timestamp unit tests covering `Likely in stock`, `Likely out`, `Unconfirmed`, `No data`, 48h cutoff, time decay, crowd cap, and 10-min rate limit (`18 passed` total).
 - **Next:** Step A6 — implement geo search (`postgis` + `haversine` DistanceBackend), opening hours check (`Asia/Dhaka`), ranking, 2-pharmacy best split, and anonymous `search_events`.
+
+## Step A6 — Search and Ranking API
+- **Done:** Built `DistanceBackend` (`postgis` + `haversine` fallback), `POST /api/search` (Asia/Dhaka `open_now`, `open_now_only`, `only_24h`, alternatives, 5-tier ranking, 2-pharmacy `best_split`, hard cap 30, anonymous `search_events`), and `GET /api/pharmacies/{id}`.
+- **Tested:** Passed 6 search/ranking/split/timezone/backend tests including the scripted 3-medicine demo scenario (`24 passed` total).
+- **Next:** Step A7 — build the mobile-first patient PWA (typed flow: Home, Confirm list, Results list + Leaflet map, Pharmacy detail) with EN/BN i18n, then tag `v0.1-mvp`.
